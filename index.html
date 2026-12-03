@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Admin Pro + User Panel | Unified</title>
+
+<link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior:none;width:100%;height:100dvh;touch-action:manipulation;overflow:hidden}
+.safe-top{padding-top:env(safe-area-inset-top,0)}
+.safe-bottom{padding-bottom:env(safe-area-inset-bottom,0)}
+input,textarea,select,button{font-size:16px!important;-webkit-appearance:none;appearance:none;border-radius:inherit}
+input:focus,textarea:focus{font-size:16px!important}
+button,.nav-btn,.type-btn,a[role="button"],.sidebar-item{min-height:44px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{overflow-y:auto;overflow-x:hidden;height:100%;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8;background-clip:padding-box;border:2px solid transparent}
+body.dark ::-webkit-scrollbar-thumb{background:#475569;background-clip:padding-box;border:2px solid transparent}
+*{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+body.dark *{scrollbar-color:#475569 transparent}
+
+.hidden{display:none}
+.tab-content{display:none}
+.active-tab{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.nav-active{background:#2563eb;color:#fff;box-shadow:0 4px 15px rgba(37,99,235,.2)}
+.super-nav-active{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 4px 15px rgba(124,58,237,.3)}
+.type-active{background:#2563eb;color:#fff;border-color:#2563eb}
+.sidebar-item.active{background:var(--theme-primary,#2563eb);color:#fff;border-radius:12px}
+.chat-bubble-admin{background:var(--theme-primary,#2563eb);color:#fff;border-radius:18px 18px 4px 18px}
+.chat-bubble-user{background:#f1f5f9;color:#0f172a;border-radius:18px 18px 18px 4px}
+.chat-scroll{max-height:420px;overflow-y:auto}
+.chat-scroll::-webkit-scrollbar{width:4px}
+.chat-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+.msg-pending{opacity:.6}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0));right:16px;left:16px;max-width:400px;margin-left:auto;z-index:9999;animation:slideIn .3s ease}
+@media(min-width:480px){.toast{left:auto;right:20px;max-width:400px}}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.loading-spinner{border:3px solid #f3f3f3;border-top:3px solid #2563eb;border-radius:50%;width:20px;height:20px;animation:spin 1s linear infinite}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.unread-badge{background:#ef4444;color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(239,68,68,.4);animation:badgePulse 1.5s ease-in-out infinite;flex-shrink:0}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.owner-badge{display:inline-block;font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;background:#e0e7ff;color:#4f46e5;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+
+/* ========== PROPER TOGGLE SWITCH ========== */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+.switch .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #cbd5e1;
+  transition: .3s;
+  border-radius: 28px;
+  border: none;
+}
+.switch .slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+.switch input:checked + .slider {
+  background-color: #10b981;
+}
+.switch input:checked + .slider:before {
+  transform: translateX(24px);
+}
+.switch input:disabled + .slider {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.switch.danger input:checked + .slider {
+  background-color: #ef4444;
+}
+.switch.loading .slider:before {
+  background-color: #fef3c7;
+}
+body.dark .switch .slider {
+  background-color: #475569;
+}
+body.dark .switch input:checked + .slider {
+  background-color: #10b981;
+}
+body.dark .switch.danger input:checked + .slider {
+  background-color: #ef4444;
+}
+
+.video-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;overflow:hidden}
+.video-thumb-wrap img{width:100%;height:100%;object-fit:cover}
+.video-thumb-wrap .play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(15,23,42,.1) 0%,rgba(15,23,42,.55) 100%);cursor:pointer}
+.video-thumb-wrap .play-btn{width:60px;height:60px;background:rgba(255,255,255,.95);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .2s}
+.video-thumb-wrap .play-overlay:hover .play-btn{transform:scale(1.1)}
+.video-thumb-wrap .play-btn svg{color:var(--theme-primary,#2563eb);margin-left:3px}
+.video-modal-wrap{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.85)}
+.video-modal-inner{width:100%;max-width:960px;background:#0f172a;border-radius:16px;overflow:hidden;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.video-modal-embed{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.video-modal-embed iframe{width:100%;height:100%;border:0;display:block}
+.video-locked{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1e293b,#0f172a);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.feature-disabled-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+.feature-disabled-icon{width:72px;height:72px;background:#fef3c7;border-radius:24px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;color:#d97706}
+body.dark .feature-disabled-icon{background:#451a03!important;color:#fbbf24!important}
+
+/* Theme vars */
+:root{--theme-primary:#2563eb;--theme-primary-dark:#1d4ed8;--theme-gradient-from:#2563eb;--theme-gradient-to:#4f46e5;--theme-accent:#3b82f6;--theme-bg-soft:#eff6ff}
+body[data-theme="blue"]{--theme-primary:#2563eb;--theme-primary-dark:#1d4ed8;--theme-gradient-from:#2563eb;--theme-gradient-to:#4f46e5;--theme-accent:#3b82f6;--theme-bg-soft:#eff6ff}
+body[data-theme="purple"]{--theme-primary:#7c3aed;--theme-primary-dark:#6d28d9;--theme-gradient-from:#7c3aed;--theme-gradient-to:#db2777;--theme-accent:#a855f7;--theme-bg-soft:#f5f3ff}
+body[data-theme="emerald"]{--theme-primary:#059669;--theme-primary-dark:#047857;--theme-gradient-from:#059669;--theme-gradient-to:#0891b2;--theme-accent:#10b981;--theme-bg-soft:#ecfdf5}
+body[data-theme="rose"]{--theme-primary:#e11d48;--theme-primary-dark:#be123c;--theme-gradient-from:#e11d48;--theme-gradient-to:#db2777;--theme-accent:#f43f5e;--theme-bg-soft:#fff1f2}
+body[data-theme="amber"]{--theme-primary:#d97706;--theme-primary-dark:#b45309;--theme-gradient-from:#f59e0b;--theme-gradient-to:#dc2626;--theme-accent:#f59e0b;--theme-bg-soft:#fffbeb}
+body[data-theme="cyan"]{--theme-primary:#0891b2;--theme-primary-dark:#0e7490;--theme-gradient-from:#06b6d4;--theme-gradient-to:#2563eb;--theme-accent:#22d3ee;--theme-bg-soft:#ecfeff}
+body[data-theme="indigo"]{--theme-primary:#4f46e5;--theme-primary-dark:#4338ca;--theme-gradient-from:#4f46e5;--theme-gradient-to:#7c3aed;--theme-accent:#6366f1;--theme-bg-soft:#eef2ff}
+body[data-theme="slate"]{--theme-primary:#334155;--theme-primary-dark:#1e293b;--theme-gradient-from:#334155;--theme-gradient-to:#0f172a;--theme-accent:#64748b;--theme-bg-soft:#f1f5f9}
+.theme-text-primary{color:var(--theme-primary)!important}
+.theme-bg-primary{background-color:var(--theme-primary)!important}
+.theme-bg-soft{background-color:var(--theme-bg-soft)!important}
+.theme-gradient{background:linear-gradient(135deg,var(--theme-gradient-from),var(--theme-gradient-to))!important}
+.theme-gradient-r{background:linear-gradient(to right,var(--theme-gradient-from),var(--theme-gradient-to))!important}
+.theme-border-primary{border-color:var(--theme-primary)!important}
+.theme-btn{background-color:var(--theme-primary)!important;color:#fff!important}
+.theme-btn:hover{background-color:var(--theme-primary-dark)!important}
+
+/* Dark mode */
+body.dark{background:#0f172a;color:#e2e8f0}
+body.dark .bg-white{background:#1e293b!important}
+body.dark .bg-slate-50{background:#0f172a!important}
+body.dark .bg-slate-100{background:#334155!important}
+body.dark .border-slate-100{border-color:#334155!important}
+body.dark .border-slate-200{border-color:#334155!important}
+body.dark .border-r,body.dark .border-b,body.dark .border-t{border-color:#334155!important}
+body.dark .text-slate-800{color:#f1f5f9!important}
+body.dark .text-slate-700{color:#e2e8f0!important}
+body.dark .text-slate-600{color:#cbd5e1!important}
+body.dark .text-slate-500{color:#94a3b8!important}
+body.dark .text-slate-400{color:#64748b!important}
+body.dark .text-slate-300{color:#475569!important}
+body.dark .bg-slate-50\/50{background:rgba(30,41,59,.5)!important}
+body.dark .bg-white\/80{background:rgba(30,41,59,.8)!important}
+body.dark .bg-white\/90{background:rgba(30,41,59,.9)!important}
+body.dark .bg-slate-200{background:#334155!important}
+body.dark .bg-slate-300{background:#475569!important}
+body.dark .hover\:bg-slate-50:hover{background:#334155!important}
+body.dark .hover\:bg-slate-100:hover{background:#334155!important}
+body.dark .hover\:bg-slate-200:hover{background:#475569!important}
+body.dark .chat-bubble-user{background:#334155;color:#f1f5f9}
+body.dark .bg-blue-50{background:#1e293b!important}
+body.dark .bg-red-50{background:#450a0a!important}
+body.dark .bg-emerald-50{background:#064e3b!important}
+body.dark .bg-amber-50{background:#451a03!important}
+body.dark .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.5)!important}
+body.dark .shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.3)!important}
+body.dark .shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.6)!important}
+body.dark .shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.8)!important}
+body.dark .bg-slate-900{background:#020617!important}
+body.dark .bg-black\/60{background:rgba(0,0,0,.8)!important}
+body.dark .bg-white\/20{background:rgba(255,255,255,.1)!important}
+body.dark .bg-white\/30{background:rgba(255,255,255,.15)!important}
+body.dark .bg-blue-600{background:#2563eb!important}
+body.dark .bg-emerald-500{background:#059669!important}
+body.dark .bg-red-500{background:#dc2626!important}
+body.dark .bg-amber-500{background:#d97706!important}
+
+/* Theme picker */
+.theme-picker-panel{position:fixed;top:72px;right:12px;left:12px;z-index:250;background:#fff;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.15);padding:16px;transform:scale(.8) translateY(-10px);opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.4,0,.2,1);transform-origin:top right;max-height:calc(100vh - 100px);overflow-y:auto}
+@media(min-width:480px){.theme-picker-panel{left:auto;width:320px;right:20px}}
+.theme-picker-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:auto}
+body.dark .theme-picker-panel{background:#1e293b!important;box-shadow:0 20px 50px rgba(0,0,0,.6)!important}
+.theme-swatch{width:100%;aspect-ratio:1.6;border-radius:14px;cursor:pointer;position:relative;overflow:hidden;border:3px solid transparent;transition:transform .2s ease}
+.theme-swatch:hover{transform:scale(1.05)}
+.theme-swatch.selected{border-color:var(--theme-primary);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.theme-swatch.selected::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#1e293b;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+.whatsapp-float{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0));right:20px;background:#25D366;color:#fff;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.15),0 8px 24px rgba(37,211,102,.4);z-index:99;transition:all .25s cubic-bezier(.4,0,.2,1);cursor:pointer;touch-action:manipulation}
+.whatsapp-float:hover{background:#1EBE5D;transform:scale(1.08)}
+.whatsapp-float:active{transform:scale(.96)}
+.whatsapp-float svg{width:30px;height:30px;fill:#fff;display:block}
+.whatsapp-float::before{content:'';position:absolute;inset:0;border-radius:50%;background:#25D366;opacity:.55;z-index:-1;animation:whatsappPulse 2.2s ease-out infinite}
+@keyframes whatsappPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(1.55);opacity:0}100%{transform:scale(1.55);opacity:0}}
+
+#scrollTopBtn{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0));right:20px;z-index:100;background:var(--theme-primary);color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.4);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:all .3s cubic-bezier(.4,0,.2,1);touch-action:manipulation}
+#scrollTopBtn.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+#scrollTopBtn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(37,99,235,.5)}
+#scrollTopBtn:active{transform:scale(.94)}
+@media(min-width:1024px){#scrollTopBtn{bottom:calc(30px + env(safe-area-inset-bottom,0));right:30px}}
+
+@keyframes welcomeSlide{0%{transform:translateY(-100%);opacity:0}10%{transform:translateY(0);opacity:1}80%{transform:translateY(0);opacity:1}100%{transform:translateY(-100%);opacity:0}}
+.welcome-toast{animation:welcomeSlide 3.5s ease-in-out forwards}
+
+#topHeadingBanner{display:none;margin-bottom:12px;padding:14px 16px;border-radius:16px;text-align:center;background:linear-gradient(to right,var(--theme-gradient-from),var(--theme-gradient-to));color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.15);position:relative;overflow:hidden}
+#topHeadingBanner.show{display:block;animation:fadeIn .3s ease-out}
+#topHeadingBanner::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,.15) 0%,transparent 70%);animation:topHeadingShine 6s linear infinite}
+@keyframes topHeadingShine{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+#topHeadingBannerText{position:relative;z-index:1;font-size:14px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;word-wrap:break-word;line-height:1.3}
+@media(min-width:640px){#topHeadingBannerText{font-size:16px}}
+@media(max-width:380px){#topHeadingBanner{padding:10px 12px;border-radius:12px}#topHeadingBannerText{font-size:12px}}
+
+#topHeadingDisplay{cursor:pointer;transition:all .2s ease;border:1px dashed transparent;padding:2px 8px;border-radius:8px;max-width:320px}
+#topHeadingDisplay:hover{border-color:#2563eb;background:#eff6ff}
+#topHeadingWrap{display:flex;flex-direction:column;min-width:0}
+#topHeadingValue{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.5px;line-height:1.1}
+@media(max-width:640px){#topHeadingValue{font-size:9px}#topHeadingDisplay{max-width:180px;padding:2px 6px}}
+
+@media(max-width:768px){
+  body{font-size:14px}
+  h1{font-size:1rem!important}h2{font-size:1.05rem!important}h3{font-size:.95rem!important}
+  .text-3xl{font-size:1.5rem!important}
+  #adminSidebar,#userSidebar{width:280px!important;max-width:85vw}
+  main{padding:12px!important}
+  .gap-6{gap:12px!important}.gap-4{gap:10px!important}.gap-3{gap:8px!important}
+  header .h-20{height:64px!important}
+  .h-\[560px\]{height:460px!important}
+  .h-\[600px\]{height:500px!important}
+  ::-webkit-scrollbar{width:4px;height:4px}
+}
+@media(max-width:380px){
+  body{font-size:13px}
+  h1{font-size:.95rem!important}h2{font-size:1rem!important}
+  main{padding:8px!important}
+  header .h-20{height:56px!important}
+  header .h-16{height:56px!important}
+  #adminSidebar,#userSidebar{width:260px!important;max-width:88vw}
+  .p-4{padding:8px!important}.p-6{padding:12px!important}
+  .rounded-3xl{border-radius:16px!important}
+}
+@media(max-width:480px){
+  .chat-bubble-admin,.chat-bubble-user{max-width:92%!important}
+  #adminChatInput,#userChatInput{font-size:15px!important;padding:10px!important}
+  .text-xs{font-size:11px!important}
+}
+@media(max-height:500px) and (orientation:landscape){
+  header{height:50px!important}
+  main{padding:8px!important}
+  .chat-scroll{max-height:220px!important}
+}
+
+img{max-width:100%;height:auto;background:#f1f5f9;object-fit:cover}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.flex-1{min-width:0}.min-w-0{min-width:0}
+h1,h2,h3,h4,h5,p{word-wrap:break-word;overflow-wrap:break-word}
+</style>
+</head>
+
+<body class="bg-slate-50" data-theme="blue">
+
+<div id="toastContainer"></div>
+
+<!-- Maintenance screen -->
+<div id="maintenanceScreen" class="hidden fixed inset-0 bg-slate-900 flex items-center justify-center z-[2000] p-4">
+  <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md text-center border border-slate-100">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-amber-500"><i data-lucide="wrench" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Under Maintenance</h1>
+    <p class="text-slate-400 text-sm mb-4">Poori app maintenance me hai. Thodi der baad try karein.</p>
+    <div class="flex items-center justify-center gap-2 text-xs text-slate-400 font-bold"><span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span> Maintenance in progress</div>
+  </div>
+</div>
+
+<!-- Server disconnected screen -->
+<div id="serverDisconnectedScreen" class="hidden fixed inset-0 bg-slate-900 flex items-center justify-center z-[2000] p-4">
+  <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md text-center border border-slate-100">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-red-50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-red-500"><i data-lucide="wifi-off" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Server is not connected</h1>
+    <p class="text-slate-400 text-sm mb-4">Server se connection nahi ho pa raha hai.</p>
+    <div class="flex items-center justify-center gap-2 text-xs text-slate-400 font-bold"><span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span> Waiting for server...</div>
+  </div>
+</div>
+
+<!-- User panel disabled screen -->
+<div id="panelDisabledScreen" class="hidden fixed inset-0 bg-slate-900 flex items-center justify-center z-[2000] p-4">
+  <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md text-center border border-slate-100">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-red-50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-red-500"><i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">User Panel Disabled</h1>
+    <p class="text-slate-400 text-sm">User Panel temporarily band kar diya gaya hai. Admin se contact karein.</p>
+  </div>
+</div>
+
+<!-- Login screen -->
+<div id="authScreen" class="fixed inset-0 bg-slate-900 flex items-center justify-center z-[1000] p-4 overflow-y-auto">
+  <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-md text-center my-auto border border-slate-100">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 theme-bg-soft rounded-3xl flex items-center justify-center mx-auto mb-6 theme-text-primary"><i data-lucide="shield-check" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Login Page</h1>
+    <p class="text-slate-400 text-sm mb-6">Register username enter kare</p>
+    <div class="flex gap-2 mb-4 p-1 bg-slate-100 rounded-2xl">
+      <button onclick="setLoginRole('admin')" id="roleTabAdmin" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition bg-white text-slate-800 shadow-sm">Admin Panel</button>
+      <button onclick="setLoginRole('user')" id="roleTabUser" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-500">User Panel</button>
+    </div>
+    <div class="space-y-4">
+      <input type="text" id="authName" placeholder="Enter your name" autocomplete="off" class="w-full border-2 border-slate-100 p-4 rounded-2xl outline-none focus:border-blue-500 transition text-center font-bold text-slate-700">
+      <button onclick="handleAuthLogin()" id="authLoginBtn" class="w-full theme-btn font-bold py-4 rounded-2xl transition-all shadow-xl">Login</button>
+    </div>
+    <div id="authStatus" class="mt-4 text-xs text-slate-400"></div>
+    <div class="mt-6 flex items-center justify-center gap-3">
+      <button onclick="toggleThemePicker()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition"><i data-lucide="palette" class="w-4 h-4 text-slate-600"></i></button>
+      <button onclick="toggleDarkMode()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition"><i data-lucide="moon" id="darkModeIcon" class="w-4 h-4 text-slate-600"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Theme picker -->
+<div id="themePickerPanel" class="theme-picker-panel">
+  <div class="flex items-center justify-between mb-3">
+    <div><p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Choose Theme</p><p class="text-[10px] text-slate-400">Apna pasandeeda color chuno</p></div>
+    <button onclick="toggleThemePicker()" class="p-1.5 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div onclick="applyTheme('blue')" data-swatch="blue" class="theme-swatch" style="background:linear-gradient(135deg,#2563eb,#4f46e5)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Blue</span></div>
+    <div onclick="applyTheme('purple')" data-swatch="purple" class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#db2777)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Purple</span></div>
+    <div onclick="applyTheme('emerald')" data-swatch="emerald" class="theme-swatch" style="background:linear-gradient(135deg,#059669,#0891b2)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Emerald</span></div>
+    <div onclick="applyTheme('rose')" data-swatch="rose" class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#db2777)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Rose</span></div>
+    <div onclick="applyTheme('amber')" data-swatch="amber" class="theme-swatch" style="background:linear-gradient(135deg,#f59e0b,#dc2626)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Amber</span></div>
+    <div onclick="applyTheme('cyan')" data-swatch="cyan" class="theme-swatch" style="background:linear-gradient(135deg,#06b6d4,#2563eb)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Cyan</span></div>
+    <div onclick="applyTheme('indigo')" data-swatch="indigo" class="theme-swatch" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Indigo</span></div>
+    <div onclick="applyTheme('slate')" data-swatch="slate" class="theme-swatch" style="background:linear-gradient(135deg,#334155,#0f172a)"><span class="absolute bottom-1 left-1 text-white text-[9px] font-bold">Slate</span></div>
+  </div>
+  <p class="text-[9px] text-slate-400 text-center mt-3">Theme automatically save ho jayegi ✨</p>
+</div>
+
+<button id="scrollTopBtn" onclick="scrollMainToTop()" aria-label="Scroll to top"><i data-lucide="arrow-up" class="w-5 h-5"></i></button>
+
+<!-- ===================== ADMIN APP ===================== -->
+<div id="adminApp" class="hidden flex h-screen w-full">
+  <div id="overlay" onclick="toggleAdminSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <aside id="adminSidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-slate-900 text-slate-400 transform -translate-x-full lg:translate-x-0 z-50 flex flex-col shadow-2xl transition-transform duration-300">
+    <div class="h-16 sm:h-20 flex items-center justify-between px-4 sm:px-6 border-b border-slate-800 shrink-0">
+      <span id="sidebarBrand" class="text-white font-bold text-lg sm:text-xl flex items-center gap-2"><i data-lucide="shield-check" class="text-blue-500"></i> ADMIN PRO</span>
+      <button onclick="toggleAdminSidebar()" class="lg:hidden p-2 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <nav id="navContainer" class="flex-1 p-3 sm:p-4 space-y-2 mt-2 sm:mt-4 overflow-y-auto"></nav>
+    <div class="p-3 sm:p-4 border-t border-slate-800 text-[10px] text-center font-bold text-slate-600 shrink-0 safe-bottom">
+      <div id="currentRoleBadge" class="mb-2"></div>
+      <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 p-2 rounded-lg text-red-400 hover:bg-red-500/10 transition text-xs font-bold"><i data-lucide="log-out" class="w-3 h-3"></i> Logout</button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <header class="h-16 sm:h-20 bg-white border-b px-4 sm:px-6 flex items-center justify-between shadow-sm sticky top-0 z-30 shrink-0">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+        <button onclick="toggleAdminSidebar()" class="lg:hidden p-2 bg-slate-100 rounded-lg shrink-0"><i data-lucide="menu" class="w-5 h-5"></i></button>
+        <h1 id="adminTabTitle" class="text-sm sm:text-lg lg:text-xl font-bold text-slate-800 uppercase tracking-wide truncate">Dashboard</h1>
+        <div id="topHeadingWrap" class="hidden md:flex ml-3 pl-3 border-l-2 border-blue-500">
+          <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">Top Heading</span>
+          <span id="topHeadingDisplay" onclick="openTopHeadingEdit()" title="Click to edit"><span id="topHeadingValue">Click to set</span></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
+        <div class="hidden sm:block text-right min-w-0"><p id="headerAdminName" class="text-sm font-bold text-slate-800 leading-none truncate max-w-[140px]">Admin</p><span id="headerAdminStatus" class="text-[10px] font-bold text-green-500 uppercase">Online</span></div>
+        <div id="headerAdminAvatar" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold border-2 border-white shadow-sm text-sm shrink-0">A</div>
+        <button onclick="toggleThemePicker()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition hidden sm:flex"><i data-lucide="palette" class="w-4 h-4 text-slate-600"></i></button>
+        <button onclick="toggleDarkMode()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition hidden sm:flex"><i data-lucide="moon" class="w-4 h-4 text-slate-600" id="darkModeIconAdmin"></i></button>
+      </div>
+    </header>
+
+    <main id="adminMainScroll" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-8 overflow-x-hidden">
+      <div id="superAdminBanner" class="mb-4 w-full bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl p-4 shadow-lg flex items-center gap-4 hidden">
+        <div class="bg-white/20 p-2.5 rounded-xl shrink-0"><i data-lucide="crown" class="w-5 h-5 text-white"></i></div>
+        <div class="min-w-0"><p class="text-[10px] font-bold text-purple-100 uppercase tracking-wider">SuperAdmin Message</p><p id="superAdminBannerMsg" class="text-white font-bold text-sm md:text-base truncate">No SuperAdmin banner set.</p></div>
+      </div>
+      <div id="adminBanner" class="mb-6 w-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-4 min-w-0 flex-1 w-full">
+          <div class="bg-white/20 p-3 rounded-xl shrink-0"><i data-lucide="megaphone" class="w-6 h-6 text-white"></i></div>
+          <div class="min-w-0 flex-1"><p class="text-[10px] font-bold text-blue-100 uppercase tracking-wider" id="adminBannerLabel">Admin Message → User Panel</p><p id="bannerMessageDisplay" class="text-white font-bold text-sm sm:text-base md:text-lg truncate">Welcome! This is your admin banner.</p></div>
+        </div>
+        <button id="adminBannerEditBtn" onclick="openBannerEdit()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition w-full sm:w-auto justify-center shrink-0"><i data-lucide="edit-3" class="w-4 h-4"></i> Edit</button>
+      </div>
+
+      <!-- SUPERADMIN DASHBOARD -->
+      <section id="superadmin-dashboard-sec" class="tab-content space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-1 flex items-center gap-2"><i data-lucide="crown" class="w-5 h-5 text-purple-600"></i> SuperAdmin Control Dashboard</h2>
+          <p class="text-xs text-slate-400 mb-5">Complete overview of the entire system</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="stat-card bg-gradient-to-br from-purple-600 to-purple-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Total Admins</p><p id="statTotalAdmins" class="text-xl sm:text-3xl font-extrabold mt-1">0</p><p class="text-[9px] sm:text-[10px] opacity-70 mt-1"><span id="statActiveAdmins">0</span> active • <span id="statDeletedAdmins">0</span> del</p></div>
+          <div class="stat-card bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Total Users</p><p id="statTotalUsers" class="text-xl sm:text-3xl font-extrabold mt-1">0</p><p class="text-[9px] sm:text-[10px] opacity-70 mt-1"><span id="statActiveUsers">0</span> active • <span id="statDeletedUsers">0</span> del</p></div>
+          <div class="stat-card bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Products</p><p id="statTotalProducts" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-rose-600 to-red-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Videos</p><p id="statTotalVideos" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Notes</p><p id="statTotalNotes" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Gallery</p><p id="statTotalGallery" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Notifs</p><p id="statTotalNotifs" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-cyan-600 to-sky-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Chats</p><p id="statTotalChats" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="toggle-right" class="w-4 h-4"></i> Global Controls — Live Status</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3" id="controlStatusGrid"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN DASHBOARD -->
+      <section id="admin-dashboard-sec" class="tab-content space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-1 flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-5 h-5 text-blue-600"></i> Admin Dashboard <span class="owner-badge">Your Data Only</span></h2>
+          <p class="text-xs text-slate-400 mb-5">Overview of your managed content</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="stat-card bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Users</p><p id="adminStatTotalUsers" class="text-xl sm:text-3xl font-extrabold mt-1">0</p><p class="text-[9px] sm:text-[10px] opacity-70 mt-1"><span id="adminStatActiveUsers">0</span> active • <span id="adminStatDeletedUsers">0</span> del</p></div>
+          <div class="stat-card bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Products</p><p id="adminStatProducts" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-rose-600 to-red-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Videos</p><p id="adminStatVideos" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Notes</p><p id="adminStatNotes" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Gallery</p><p id="adminStatGallery" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Notifs</p><p id="adminStatNotifs" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-cyan-600 to-sky-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Chats</p><p id="adminStatChats" class="text-xl sm:text-3xl font-extrabold mt-1">0</p></div>
+          <div class="stat-card bg-gradient-to-br from-teal-600 to-emerald-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg col-span-2"><p class="text-[9px] sm:text-[10px] font-bold opacity-80 uppercase tracking-wider">Your Admin Banner (User Panel)</p><p id="adminStatBannerPreview" class="text-xs sm:text-sm font-bold mt-1 truncate">Welcome! This is your admin banner.</p></div>
+        </div>
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-blue-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Quick Actions</h3>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-3">
+            <button onclick="quickNav('users-sec')" class="p-3 sm:p-4 rounded-xl border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 transition text-center"><i data-lucide="user-plus" class="w-5 h-5 mx-auto mb-1 text-blue-600"></i><p class="text-xs font-bold text-slate-700">Add User</p></button>
+            <button onclick="quickNav('products-sec')" class="p-3 sm:p-4 rounded-xl border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 transition text-center"><i data-lucide="plus-circle" class="w-5 h-5 mx-auto mb-1 text-emerald-600"></i><p class="text-xs font-bold text-slate-700">Add Product</p></button>
+            <button onclick="quickNav('videos-sec')" class="p-3 sm:p-4 rounded-xl border-2 border-slate-100 hover:border-rose-500 hover:bg-rose-50 transition text-center"><i data-lucide="video" class="w-5 h-5 mx-auto mb-1 text-rose-600"></i><p class="text-xs font-bold text-slate-700">Add Video</p></button>
+            <button onclick="quickNav('notes-sec')" class="p-3 sm:p-4 rounded-xl border-2 border-slate-100 hover:border-amber-500 hover:bg-amber-50 transition text-center"><i data-lucide="file-plus" class="w-5 h-5 mx-auto mb-1 text-amber-600"></i><p class="text-xs font-bold text-slate-700">Add Note</p></button>
+            <button onclick="quickNav('gallery-sec')" class="p-3 sm:p-4 rounded-xl border-2 border-slate-100 hover:border-pink-500 hover:bg-pink-50 transition text-center"><i data-lucide="image-plus" class="w-5 h-5 mx-auto mb-1 text-pink-600"></i><p class="text-xs font-bold text-slate-700">Add Photo</p></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPERADMIN CONTROL CENTER -->
+      <section id="superadmin-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm max-w-xl">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="shield-plus" class="w-4 h-4"></i> Add New Admin</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="newAdminName" placeholder="Enter Admin Name" class="flex-1 border p-3 rounded-xl outline-none bg-slate-50 focus:ring-2 focus:ring-purple-500">
+            <button onclick="addAdmin(this)" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-purple-700 shadow-lg w-full sm:w-auto">Add Admin</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col"><div class="p-4 bg-purple-50 border-b font-bold text-purple-700 flex justify-between">Active Admins <span id="adminCount" class="text-purple-600 text-xs bg-purple-100 px-2 py-1 rounded">0</span></div><div id="adminList" class="divide-y overflow-y-auto max-h-[400px]"></div></div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col"><div class="p-4 bg-red-50 border-b font-bold text-red-600 flex justify-between">Deleted Admins <span id="adminDelCount" class="text-red-400 text-xs bg-red-50 px-2 py-1 rounded">0</span></div><div id="adminDeletedList" class="divide-y overflow-y-auto max-h-[400px]"></div></div>
+        </div>
+
+        <!-- USER PANEL CONTROL (proper toggle switches) -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> User Panel Control (Global)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" id="userPanelToggles"></div>
+        </div>
+
+        <!-- ADMIN PANEL CONTROL -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="settings-2" class="w-4 h-4"></i> Admin Panel Control (Global)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" id="adminPanelToggles"></div>
+        </div>
+
+        <!-- ADMIN FEATURES -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel Features</h3>
+          <p class="text-[10px] text-slate-400 mb-4">💡 Jo feature ON karoge wahi Admin use kar payega.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" id="adminFeatureToggles"></div>
+        </div>
+
+        <!-- BANNER MANAGEMENT -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-xs font-bold text-purple-500 mb-4 uppercase flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4"></i> Banner Management (SuperAdmin → Admin Panel)</h3>
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <input type="text" id="globalBannerInput" placeholder="Enter banner message for Admin panel..." class="flex-1 border p-3 rounded-xl outline-none bg-slate-50 focus:ring-2 focus:ring-purple-500 w-full">
+              <button onclick="saveGlobalBanner(this)" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-purple-700 shadow-lg flex items-center justify-center gap-2 whitespace-nowrap"><i data-lucide="save" class="w-4 h-4"></i> Set Banner</button>
+            </div>
+            <div class="mt-4 p-4 bg-slate-50 rounded-2xl border">
+              <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Current SuperAdmin Banner</p>
+              <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl p-4 text-white flex items-center gap-3"><i data-lucide="crown" class="w-5 h-5 shrink-0"></i><span id="globalBannerPreviewText" class="font-bold text-sm flex-1 truncate">No SuperAdmin banner set.</span></div>
+              <div class="flex flex-col sm:flex-row gap-2 mt-3">
+                <button onclick="editGlobalBanner()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Banner</button>
+                <button onclick="deleteGlobalBanner(this)" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Banner</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS SECTION -->
+      <section id="users-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm max-w-xl">
+          <h3 class="text-xs font-bold text-slate-400 mb-4 uppercase">Register New User</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="uName" placeholder="Enter Full Name" class="flex-1 border p-3 rounded-xl outline-none bg-slate-50 focus:ring-2 focus:ring-blue-500">
+            <button onclick="addUser(this)" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 shadow-lg w-full sm:w-auto">Add User</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col"><div class="p-4 bg-slate-50 border-b font-bold flex justify-between">Active Users <span id="actCount" class="text-blue-600 text-xs bg-blue-50 px-2 py-1 rounded">0</span></div><div id="activeList" class="divide-y overflow-y-auto max-h-[400px]"></div></div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col"><div class="p-4 bg-red-50 border-b font-bold text-red-600 flex justify-between">Recycle Bin <span id="delCount" class="text-red-400 text-xs bg-red-50 px-2 py-1 rounded">0</span></div><div id="deletedList" class="divide-y overflow-y-auto max-h-[400px]"></div></div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS SECTION -->
+      <section id="products-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap gap-2 mb-6 border-b pb-4">
+            <button onclick="setProductType('pdf', this)" class="type-btn px-4 sm:px-6 py-2 rounded-full border-2 font-bold text-xs sm:text-sm type-active">PDF File</button>
+            <button onclick="setProductType('docx', this)" class="type-btn px-4 sm:px-6 py-2 rounded-full border-2 border-slate-200 text-slate-500 font-bold text-xs sm:text-sm">Docx File</button>
+            <button onclick="setProductType('image', this)" class="type-btn px-4 sm:px-6 rounded-full border-2 border-slate-200 text-slate-500 font-bold text-xs sm:text-sm">Image File</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+            <input type="hidden" id="pId">
+            <div class="space-y-4">
+              <input type="text" id="pTitle" placeholder="Product Title" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <input type="text" id="pCat" placeholder="Category" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <input type="text" id="pFileUrl" placeholder="Google Drive Link (File)" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <div class="p-3 sm:p-4 bg-slate-100 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div class="flex items-center gap-4">
+                  <label class="flex items-center gap-1 font-bold text-green-600 cursor-pointer"><input type="radio" name="pAccess" value="free" checked onchange="togglePrice(false)"> FREE</label>
+                  <label class="flex items-center gap-1 font-bold text-red-600 cursor-pointer"><input type="radio" name="pAccess" value="paid" onchange="togglePrice(true)"> PAID</label>
+                </div>
+                <div id="pPriceBox" class="hidden flex-1 w-full"><div class="relative"><span class="absolute left-3 top-2.5 font-bold text-slate-400">₹</span><input type="number" id="pPrice" placeholder="Enter Price" class="w-full pl-8 p-2.5 border-none rounded-lg outline-none font-bold"></div></div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <input type="text" id="pImgUrl" oninput="runPreview(this.value)" placeholder="Google Drive Image URL" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <div id="previewBox" class="h-36 w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center relative">
+                <img id="pLiveImg" src="" class="hidden w-full h-full object-cover">
+                <div id="pLabel" class="text-slate-300 text-center"><i data-lucide="image" class="mx-auto mb-1"></i><p class="text-[10px] font-bold">IMAGE PREVIEW</p></div>
+              </div>
+              <textarea id="pDesc" placeholder="Product Description..." class="w-full border p-3 rounded-xl outline-none bg-slate-50 h-16"></textarea>
+            </div>
+            <button onclick="saveProduct(this)" id="pBtn" class="lg:col-span-2 bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-blue-700 transition">Save Product</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-slate-50 border-b font-bold flex justify-between items-center flex-wrap gap-2"><span class="flex items-center gap-2"><i data-lucide="package" class="w-4 h-4 text-blue-600"></i> Active Products</span><span id="productCount" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">0</span></div><div id="productGrid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6"></div></div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-red-50 border-b font-bold text-red-600 flex justify-between items-center flex-wrap gap-2"><span class="flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> Recycle Bin — Deleted Products</span><span id="productDelCount" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">0</span></div><div id="deletedProductGrid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6"></div></div>
+      </section>
+
+      <!-- VIDEOS SECTION -->
+      <section id="videos-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-rose-500 mb-2 uppercase flex items-center gap-2"><i data-lucide="video" class="w-4 h-4"></i> Add Video Lesson</h3>
+          <p class="text-[10px] text-slate-400 mb-4">💡 Drive link paste karein. User sirf video dekh payega.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+            <input type="hidden" id="vId">
+            <div class="space-y-4">
+              <input type="text" id="vTitle" placeholder="Video Title *" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <input type="text" id="vCat" placeholder="Category" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <input type="text" id="vDriveUrl" oninput="runVideoPreview(this.value)" placeholder="Google Drive Video Link *" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <div class="p-3 sm:p-4 bg-slate-100 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div class="flex items-center gap-4">
+                  <label class="flex items-center gap-1 font-bold text-green-600 cursor-pointer"><input type="radio" name="vAccess" value="free" checked onchange="toggleVideoPrice(false)"> FREE</label>
+                  <label class="flex items-center gap-1 font-bold text-red-600 cursor-pointer"><input type="radio" name="vAccess" value="paid" onchange="toggleVideoPrice(true)"> PAID</label>
+                </div>
+                <div id="vPriceBox" class="hidden flex-1 w-full"><div class="relative"><span class="absolute left-3 top-2.5 font-bold text-slate-400">₹</span><input type="number" id="vPrice" placeholder="Enter Price" class="w-full pl-8 p-2.5 border-none rounded-lg outline-none font-bold"></div></div>
+              </div>
+              <textarea id="vDesc" placeholder="Video Description..." class="w-full border p-3 rounded-xl outline-none bg-slate-50 h-16"></textarea>
+            </div>
+            <div class="space-y-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <h4 class="font-bold text-xs text-slate-500 mb-2 uppercase">Video Preview</h4>
+                <div id="videoPreviewBox" class="w-full aspect-video bg-slate-900 rounded-xl flex items-center justify-center text-slate-300 overflow-hidden"><div class="text-center"><i data-lucide="video" class="w-12 h-12 mx-auto mb-2"></i><p class="text-xs font-bold">Preview will appear here</p></div></div>
+                <p id="videoPreviewNote" class="text-[10px] text-slate-400 mt-2 text-center"></p>
+              </div>
+            </div>
+            <button onclick="saveVideo(this)" id="vBtn" class="lg:col-span-2 bg-rose-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-rose-700 transition">Save Video</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-slate-50 border-b font-bold flex justify-between items-center flex-wrap gap-2"><span class="flex items-center gap-2"><i data-lucide="video" class="w-4 h-4 text-rose-600"></i> Active Videos</span><span id="videoCount" class="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded-full">0</span></div><div id="videoGrid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"></div></div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-red-50 border-b font-bold text-red-600 flex justify-between items-center flex-wrap gap-2"><span class="flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> Recycle Bin — Deleted Videos</span><span id="videoDelCount" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">0</span></div><div id="deletedVideoGrid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"></div></div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section id="notif-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm max-w-xl">
+          <input type="hidden" id="nId">
+          <div class="space-y-4">
+            <input type="text" id="nTitle" placeholder="Notification Title" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+            <textarea id="nMsg" placeholder="Message to Users..." class="w-full border p-3 rounded-xl outline-none bg-slate-50 h-24"></textarea>
+            <button onclick="saveNotif(this)" id="nBtn" class="w-full bg-purple-600 text-white font-bold py-3 rounded-xl hover:bg-purple-700">Published Notification</button>
+          </div>
+        </div>
+        <div id="notifList" class="space-y-3"></div>
+      </section>
+
+      <!-- ADMIN CHAT -->
+      <section id="chat-sec" class="tab-content space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="lg:col-span-1 bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col"><div class="p-4 bg-slate-50 border-b font-bold flex items-center justify-between"><span>Chat Users</span><span id="chatUserCount" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">0</span></div><div id="chatUserList" class="divide-y overflow-y-auto max-h-[400px] lg:max-h-[500px]"><div class="p-4 text-center text-slate-400 text-sm">Loading chats...</div></div></div>
+          <div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm flex flex-col h-[500px] sm:h-[560px]">
+            <div class="p-3 sm:p-4 border-b flex items-center justify-between bg-slate-50/80 gap-2 flex-wrap">
+              <div class="flex items-center gap-3 min-w-0 flex-1"><div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0" id="chatHeaderAvatar">?</div><div class="min-w-0"><h4 id="chatHeaderName" class="font-bold text-sm text-slate-800 truncate">Select a user</h4><p class="text-[10px] text-slate-400 truncate" id="chatHeaderId">No user selected</p></div></div>
+              <div class="flex gap-2 shrink-0"><button onclick="clearCurrentChatForUser()" class="p-2 bg-amber-100 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-200 transition flex items-center gap-1"><i data-lucide="eraser" class="w-3 h-3"></i> <span class="hidden sm:inline">Clear for user</span></button><button onclick="deleteCurrentChat()" class="p-2 bg-red-100 text-red-600 rounded-lg text-xs font-bold hover:bg-red-200 transition flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> <span class="hidden sm:inline">Delete chat</span></button></div>
+            </div>
+            <div id="chatMessages" class="flex-1 p-3 sm:p-4 space-y-3 chat-scroll bg-slate-50/40"><div class="text-center text-slate-400 text-sm mt-10">Select a user to view conversation</div></div>
+            <div class="p-3 sm:p-4 border-t bg-white flex gap-2"><input type="text" id="adminChatInput" placeholder="Type admin message..." class="flex-1 border p-3 rounded-xl outline-none bg-slate-50 text-sm"><button onclick="sendAdminMessage(this)" class="bg-blue-600 text-white px-4 sm:px-5 py-3 rounded-xl font-bold hover:bg-blue-700 transition text-sm flex items-center gap-1"><i data-lucide="send" class="w-4 h-4"></i> <span class="hidden sm:inline">Send</span></button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section id="notes-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-sm font-bold text-slate-600 mb-4 uppercase">Upload Notes / PDF</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <div class="space-y-4">
+              <input type="hidden" id="noteId">
+              <input type="text" id="noteTitle" placeholder="Note Title *" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <input type="text" id="noteSubject" placeholder="Subject" class="w-full border p-3 rounded-xl outline-none bg-slate-50">
+              <textarea id="noteContent" placeholder="Note Content (PDF me ye content jayega) *" class="w-full border p-3 rounded-xl outline-none bg-slate-50 h-40"></textarea>
+              <input type="text" id="notePdfUrl" placeholder="Optional: Direct PDF URL" class="w-full border p-3 rounded-xl outline-none bg-slate-50 text-xs">
+              <div class="flex flex-col sm:flex-row gap-2"><button onclick="saveNote(this)" id="noteBtn" class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700">Save Note</button><button onclick="resetNoteForm()" class="px-6 bg-slate-200 text-slate-600 font-bold py-3 rounded-xl hover:bg-slate-300">Reset</button></div>
+            </div>
+            <div class="space-y-4">
+              <div class="p-4 bg-slate-50 rounded-2xl border">
+                <h4 class="font-bold text-xs text-slate-500 mb-2 uppercase">Live PDF Preview</h4>
+                <div id="pdfPreviewBox" class="h-64 sm:h-72 bg-white rounded-xl border overflow-hidden flex items-center justify-center text-slate-300"><div class="text-center"><i data-lucide="file-text" class="w-12 h-12 mx-auto mb-2"></i><p class="text-xs font-bold">Preview will appear here</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-slate-50 border-b font-bold flex justify-between items-center"><span>Saved Notes</span><span id="noteCount" class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">0</span></div><div id="notesList" class="divide-y max-h-[400px] overflow-y-auto"></div></div>
+      </section>
+
+      <!-- GALLERY -->
+      <section id="gallery-sec" class="tab-content space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border shadow-sm">
+          <h3 class="text-sm font-bold text-slate-600 mb-4 uppercase flex items-center gap-2"><i data-lucide="image-plus" class="w-4 h-4 text-blue-600"></i> Add Photo to Gallery</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2"><input type="text" id="galleryImgUrl" placeholder="Paste image URL" class="w-full border p-3 rounded-xl outline-none bg-slate-50 focus:ring-2 focus:ring-blue-500"><p class="text-[10px] text-slate-400 mt-2">💡 Google Drive link bhi chalega.</p></div>
+            <button onclick="addGalleryImage(this)" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 h-fit"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add Photo</button>
+          </div>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3" id="galleryLivePreview"></div>
+        </div>
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-4 bg-slate-50 border-b font-bold flex justify-between items-center"><span class="flex items-center gap-2"><i data-lucide="images" class="w-4 h-4 text-blue-600"></i> Gallery Photos</span><span id="galleryCount" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">0</span></div><div class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4" id="galleryGrid"><div class="col-span-full text-center text-slate-400 text-sm py-8">Loading gallery...</div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== USER APP ===================== -->
+<div id="userApp" class="hidden flex h-screen w-full">
+  <aside id="userSidebar" class="fixed lg:static inset-y-0 left-0 w-72 bg-white border-r z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+    <div class="p-4 sm:p-6 border-b flex items-center justify-between shrink-0"><span class="text-lg sm:text-xl font-bold theme-text-primary flex items-center gap-2"><i data-lucide="layout-grid"></i> UserPanel</span><button onclick="toggleUserSidebar()" class="lg:hidden text-slate-400 p-2"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <nav class="p-3 sm:p-4 flex-1 space-y-2 overflow-y-auto">
+      <button onclick="switchUserTab('prod-view', this)" class="sidebar-item active w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 rounded-xl"><i data-lucide="files"></i> <span class="truncate">Resources</span></button>
+      <button onclick="switchUserTab('videos-view', this)" id="navVideosBtn" class="sidebar-item w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 hover:bg-slate-50 rounded-xl"><i data-lucide="video"></i> <span class="truncate">Video Lessons</span></button>
+      <button onclick="switchUserTab('notes-view', this)" id="navNotesBtn" class="sidebar-item w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 hover:bg-slate-50 rounded-xl"><i data-lucide="book-open"></i> <span class="truncate">Practice notes</span></button>
+      <button onclick="switchUserTab('notif-view', this)" class="sidebar-item w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 hover:bg-slate-50 rounded-xl"><i data-lucide="bell"></i> <span class="truncate">Notifications</span></button>
+      <button onclick="switchUserTab('chat-view', this)" id="navChatBtn" class="sidebar-item w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 hover:bg-slate-50 rounded-xl relative"><i data-lucide="message-circle"></i> <span class="flex-1 text-left truncate">Chat with Admin</span><span id="userChatBadge" class="unread-badge hidden">0</span></button>
+      <button onclick="switchUserTab('gallery-view', this)" id="navGalleryBtn" class="sidebar-item w-full flex items-center gap-3 p-3 sm:p-4 font-bold transition text-slate-600 hover:bg-slate-50 rounded-xl"><i data-lucide="image"></i> <span class="truncate">Photo Gallery</span></button>
+    </nav>
+    <div class="p-4 sm:p-6 border-t shrink-0 safe-bottom"><button onclick="handleLogout()" class="w-full flex items-center gap-3 p-3 sm:p-4 rounded-2xl font-bold text-red-500 hover:bg-red-50 transition"><i data-lucide="log-out"></i> <span class="truncate">Logout Account</span></button></div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-40 shrink-0">
+      <div class="h-16 sm:h-20 px-3 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0 flex-1"><button onclick="toggleUserSidebar()" class="lg:hidden p-2 bg-slate-100 rounded-xl text-slate-600 shrink-0"><i data-lucide="menu" class="w-5 h-5"></i></button><h2 id="userHeaderTitle" class="font-bold text-slate-800 tracking-tight truncate">Available Resources</h2></div>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
+          <button onclick="toggleThemePicker()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition hidden sm:flex"><i data-lucide="palette" class="w-4 h-4 text-slate-600"></i></button>
+          <button onclick="toggleDarkMode()" class="p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition hidden sm:flex"><i data-lucide="moon" class="w-4 h-4 text-slate-600" id="darkModeIconUser"></i></button>
+          <div class="hidden sm:block text-right"><p id="uDisplayName" class="text-sm font-bold text-slate-800 leading-none truncate max-w-[120px]">User</p><span class="text-[10px] font-bold text-green-500 uppercase">Online</span></div>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full theme-bg-soft flex items-center justify-center theme-text-primary font-bold border-2 border-white shadow-sm text-sm" id="uAvatar">U</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="userMainScroll" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-8 overflow-x-hidden">
+      <div id="topHeadingBanner"><p id="topHeadingBannerText"></p></div>
+      <div id="adminBannerUser" class="mb-4 sm:mb-6 w-full theme-gradient-r rounded-2xl p-3 sm:p-5 shadow-lg flex items-center gap-3 sm:gap-4 transition-all">
+        <div class="bg-white/20 p-2 sm:p-3 rounded-xl shrink-0"><i data-lucide="megaphone" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i></div>
+        <div class="min-w-0 flex-1"><p class="text-[9px] sm:text-[10px] font-bold text-white/80 uppercase tracking-wider">Your Admin Message</p><p id="userBannerMessage" class="text-white font-bold text-sm sm:text-base md:text-lg truncate">Loading banner...</p></div>
+      </div>
+      <div class="mb-4 sm:mb-6 w-full bg-white rounded-2xl border border-slate-100 shadow-sm p-3 sm:p-5 flex items-center gap-3 sm:gap-4">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl theme-gradient flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shrink-0" id="profileAvatar">U</div>
+        <div class="min-w-0 flex-1"><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Logged in as</p><p class="text-base sm:text-lg font-extrabold text-slate-800 truncate" id="profileName">User</p><p class="text-xs text-emerald-500 font-bold flex items-center gap-1 mt-0.5"><span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Active Session</p></div>
+      </div>
+
+      <div id="prod-view" class="tab-content active-tab"><div id="productGridUser" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-6"></div></div>
+      <div id="videos-view" class="tab-content"><div id="videoGridUser" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div><div id="videosDisabledMsg" class="feature-disabled-screen hidden"><div class="feature-disabled-icon"><i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i></div><h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">Videos Access Disabled</h2><p class="text-slate-400 text-sm max-w-md px-4">SuperAdmin ne Videos feature band kar diya hai.</p></div></div>
+      <div id="notes-view" class="tab-content"><div id="notesGridUser" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div><div id="notesDisabledMsg" class="feature-disabled-screen hidden"><div class="feature-disabled-icon"><i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i></div><h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">Notes Access Disabled</h2><p class="text-slate-400 text-sm max-w-md px-4">SuperAdmin ne Notes feature band kar diya hai.</p></div></div>
+      <div id="notif-view" class="tab-content"><div id="notifListUser" class="max-w-2xl mx-auto space-y-3 sm:space-y-4"></div></div>
+      <div id="chat-view" class="tab-content">
+        <div id="userChatContainer" class="max-w-3xl mx-auto bg-white rounded-2xl sm:rounded-[2rem] border shadow-sm flex flex-col h-[480px] sm:h-[600px] overflow-hidden">
+          <div class="p-3 sm:p-5 border-b flex items-center justify-between theme-gradient-r gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1"><div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/20 backdrop-blur flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i></div><div class="min-w-0"><h4 class="font-bold text-white text-sm truncate">Your Admin</h4><p class="text-[10px] text-white/80 flex items-center gap-1"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span><span class="truncate">Usually replies fast</span></p></div></div>
+            <button onclick="clearMyChat()" class="p-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition flex items-center gap-1 text-xs font-bold shrink-0"><i data-lucide="eraser" class="w-4 h-4"></i> <span class="hidden sm:inline">Clear Chat</span></button>
+          </div>
+          <div id="userChatMessages" class="flex-1 p-3 sm:p-5 space-y-3 chat-scroll bg-slate-50/50"><div class="text-center text-slate-400 text-sm mt-10">Loading chat...</div></div>
+          <div class="p-3 sm:p-4 border-t bg-white flex gap-2 safe-bottom"><input type="text" id="userChatInput" placeholder="Type your message to admin..." onkeypress="if(event.key==='Enter') sendUserMessage()" class="flex-1 border p-3 rounded-xl outline-none bg-slate-50 text-sm focus:ring-2 focus:ring-blue-500"><button onclick="sendUserMessage()" class="theme-btn px-4 sm:px-5 py-3 rounded-xl font-bold transition text-sm flex items-center gap-1 shrink-0"><i data-lucide="send" class="w-4 h-4"></i> <span class="hidden sm:inline">Send</span></button></div>
+        </div>
+        <div id="chatDisabledMsg" class="feature-disabled-screen hidden"><div class="feature-disabled-icon"><i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i></div><h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">Chat Access Disabled</h2><p class="text-slate-400 text-sm max-w-md px-4">SuperAdmin ne Chat feature band kar diya hai.</p></div>
+      </div>
+      <div id="gallery-view" class="tab-content"><div id="galleryGridUser" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"><div class="col-span-full text-center text-slate-400 py-20">Loading gallery...</div></div><div id="galleryDisabledMsg" class="feature-disabled-screen hidden"><div class="feature-disabled-icon"><i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i></div><h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">Gallery Access Disabled</h2><p class="text-slate-400 text-sm max-w-md px-4">SuperAdmin ne Gallery feature band kar diya hai.</p></div></div>
+    </main>
+  </div>
+
+  <a href="#" id="adminWA" target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 30.176l9.31-2.44a10.77 10.77 0 0 0 5.192 1.316h.005c5.96 0 10.8-4.84 10.8-10.8 0-2.885-1.122-5.6-3.158-7.637A10.72 10.72 0 0 0 16.202 5z"/></svg></a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, getDocs, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* ---------- Firebase ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBvqCA4YWeRe1l1QnRi34BEhTk80tm5o_U",
+  authDomain: "course-2527f.firebaseapp.com",
+  databaseURL: "https://course-2527f-default-rtdb.firebaseio.com",
+  projectId: "course-2527f",
+  storageBucket: "course-2527f.firebasestorage.app",
+  messagingSenderId: "848869547238",
+  appId: "1:848869547238:web:926455ab48ebffe4ba2f27",
+  measurementId: "G-T74ZQ7NQTB"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const SUPERADMIN_NAME = "durgesh_super_admin495674@";
+const ADMINS_COL = "admins";
+const SETTINGS_COL = "settings";
+const ADMIN_PHONE = "919174750027";
+document.getElementById('adminWA').href = `https://wa.me/${ADMIN_PHONE}?text=Hello Admin, I need assistance.`;
+
+/* ---------- Global state ---------- */
+let currentRole = null;
+let currentName = null;
+let loginMode = 'admin';
+let currentUserOwnerId = null;
+let currentUserDocId = null;
+let chatClearTime = 0;
+let selectedChatUserId = null;
+let currentType = 'pdf';
+
+/* Chat states */
+let adminChatUnsubscribe = null;
+let adminChatBadgeUnsub = null;
+let adminChatMsgsUnsub = null;
+let adminChatsCache = [];
+let userChatUnsubscribe = null;
+let userChatBadgeUnsub = null;
+let userCheckUserUnsub = null;
+let firestoreMessages = [];
+let pendingMessages = [];
+
+/* Listeners map */
+const subs = new Map();
+function sub(key, unsubFn) { subs.get(key)?.(); subs.set(key, unsubFn); }
+function unsub(key) { subs.get(key)?.(); subs.delete(key); }
+function unsubAll() { subs.forEach(f => { try { f(); } catch(e){} }); subs.clear(); }
+
+/* Stats + caches */
+const stats = { adminsActive:0, adminsDeleted:0, usersActive:0, usersDeleted:0, products:0, videos:0, notes:0, gallery:0, notifs:0, chats:0 };
+const editStore = { products:new Map(), videos:new Map(), users:new Map(), admins:new Map(), notes:new Map(), notifs:new Map(), gallery:new Map(), chats:new Map() };
+
+/* ---------- Utils ---------- */
+let iconRenderScheduled = false;
+function scheduleIconRender() {
+  if (iconRenderScheduled) return;
+  iconRenderScheduled = true;
+  const cb = () => { iconRenderScheduled = false; if (window.lucide && lucide.createIcons) lucide.createIcons(); };
+  if (window.requestIdleCallback) requestIdleCallback(cb, { timeout: 100 });
+  else setTimeout(cb, 0);
+}
+function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text == null ? '' : String(text); return d.innerHTML; }
+function yieldToPaint() { return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30)))); }
+
+window.scrollMainToTop = () => {
+  document.querySelectorAll('#adminMainScroll, #userMainScroll').forEach(m => { if (m && m.offsetParent !== null) m.scrollTo({ top: 0, behavior: 'smooth' }); });
+};
+function initScrollTopButton() {
+  const btn = document.getElementById('scrollTopBtn');
+  ['adminMainScroll','userMainScroll'].forEach(id => {
+    const m = document.getElementById(id);
+    if (!m || m._scrollBound) return;
+    m._scrollBound = true;
+    m.addEventListener('scroll', () => { if (m.scrollTop > 300) btn.classList.add('visible'); else btn.classList.remove('visible'); }, { passive: true });
+  });
+}
+
+window.showToast = (message, type='success', duration=3500) => {
+  const container = document.getElementById('toastContainer');
+  const colors = { success:'bg-emerald-500', error:'bg-red-500', info:'bg-blue-500', warning:'bg-amber-500' };
+  const icons = { success:'check-circle', error:'alert-circle', info:'info', warning:'alert-triangle' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${colors[type]} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 font-bold text-sm`;
+  toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i> <span class="truncate">${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
+  scheduleIconRender();
+  void toast.offsetHeight;
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all .3s ease'; setTimeout(() => toast.remove(), 300); }, duration);
+};
+function showWelcomeMessage(name) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'welcome-toast fixed top-20 sm:top-24 left-1/2 transform -translate-x-1/2 z-[300] theme-gradient text-white px-5 sm:px-8 py-3 sm:py-4 rounded-2xl shadow-2xl flex items-center gap-3 font-bold text-base sm:text-lg whitespace-nowrap';
+  toast.innerHTML = `<i data-lucide="party-popper" class="w-5 h-5 sm:w-6 sm:h-6"></i> Welcome ${escapeHtml(name)}`;
+  container.appendChild(toast);
+  scheduleIconRender();
+  setTimeout(() => toast.remove(), 3500);
+}
+function setBtnLoading(btn, loading, text='Save') {
+  if (!btn) return;
+  if (loading) {
+    btn.dataset.origText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span class="loading-spinner" style="width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,.3);border-top-color:#fff;"></span> ${text}...</span>`;
+    btn.style.opacity = '.8';
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.origText) btn.innerHTML = btn.dataset.origText;
+    btn.style.opacity = '1';
+  }
+}
+
+/* ---------- Theme + dark mode ---------- */
+const THEMES = ['blue','purple','emerald','rose','amber','cyan','indigo','slate'];
+window.toggleThemePicker = () => document.getElementById('themePickerPanel').classList.toggle('open');
+window.applyTheme = (t) => {
+  if (!THEMES.includes(t)) t = 'blue';
+  document.body.setAttribute('data-theme', t);
+  localStorage.setItem('user_theme', t);
+  updateSelectedSwatch(t);
+  showToast(`Theme: ${t.charAt(0).toUpperCase()+t.slice(1)} 🎨`);
+};
+function updateSelectedSwatch(t) {
+  document.querySelectorAll('.theme-swatch').forEach(sw => { sw.classList.remove('selected'); if (sw.getAttribute('data-swatch') === t) sw.classList.add('selected'); });
+}
+(function(){ document.body.setAttribute('data-theme', localStorage.getItem('user_theme') || 'blue'); })();
+window.addEventListener('DOMContentLoaded', () => updateSelectedSwatch(localStorage.getItem('user_theme') || 'blue'));
+
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('themePickerPanel');
+  if (panel && panel.classList.contains('open')) {
+    if (!panel.contains(e.target) && !e.target.closest('[onclick*="toggleThemePicker"]')) panel.classList.remove('open');
+  }
+});
+
+window.toggleDarkMode = () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('darkMode', isDark);
+  ['darkModeIcon','darkModeIconAdmin','darkModeIconUser'].forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('data-lucide', isDark ? 'sun' : 'moon'); });
+  scheduleIconRender();
+};
+(function(){ if (localStorage.getItem('darkMode') === 'true') { document.body.classList.add('dark'); window.addEventListener('DOMContentLoaded', () => { ['darkModeIcon','darkModeIconAdmin','darkModeIconUser'].forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('data-lucide','sun'); }); }); } })();
+
+/* ---------- Drive helpers ---------- */
+window.getCleanLink = (url) => { if (!url) return ""; const m = url.match(/[-\w]{25,}/); if (m && (url.includes('drive.google.com') || url.includes('google.com'))) return `https://lh3.googleusercontent.com/d/${m[0]}`; return url; };
+window.getDriveLink = (url, isDownload=false) => { if (!url) return ""; const m = url.match(/[-\w]{25,}/); if (m && (url.includes('drive.google.com') || url.includes('google.com'))) return isDownload ? `https://drive.google.com/uc?export=download&id=${m[0]}` : `https://lh3.googleusercontent.com/d/${m[0]}`; return url; };
+window.getDriveVideoId = (url) => { if (!url) return ""; const ps = [/\/file\/d\/([-\w]{25,})/, /[?&]id=([-\w]{25,})/, /\/d\/([-\w]{25,})/]; for (const p of ps) { const m = url.match(p); if (m) return m[1]; } return ""; };
+window.getDriveVideoEmbed = (url) => { const id = getDriveVideoId(url); return id ? `https://drive.google.com/file/d/${id}/preview` : ""; };
+window.getVideoThumb = (url) => { const id = getDriveVideoId(url); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : ""; };
+window.getVideoPlayEmbed = window.getDriveVideoEmbed;
+
+/* ---------- Login role tab ---------- */
+window.setLoginRole = (role) => {
+  loginMode = role;
+  const a = document.getElementById('roleTabAdmin'), u = document.getElementById('roleTabUser');
+  if (role === 'admin') { a.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition bg-white text-slate-800 shadow-sm'; u.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-500'; document.getElementById('authLoginBtn').innerText = 'Login to Admin Panel'; }
+  else { u.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition bg-white text-slate-800 shadow-sm'; a.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-500'; document.getElementById('authLoginBtn').innerText = 'Login to User Panel'; }
+};
+
+/* ---------- LOGIN ---------- */
+window.handleAuthLogin = async () => {
+  const name = document.getElementById('authName').value.trim();
+  const status = document.getElementById('authStatus');
+  if (!name) return showToast("Enter your name", "error");
+  status.innerHTML = `<div class="loading-spinner mx-auto"></div> Checking access...`;
+
+  try {
+    if (name === SUPERADMIN_NAME) { currentRole = 'superadmin'; currentName = name; status.innerHTML = ""; enterAdminApp(); return; }
+
+    if (loginMode === 'admin') {
+      const snap = await getDocs(query(collection(db, ADMINS_COL), where("name","==",name)));
+      if (!snap.empty) {
+        const d = snap.docs[0].data();
+        if (d.isDeleted) { status.innerText = "Admin account deleted!"; return showToast("Admin account deleted!", "error"); }
+        if (d.isBlocked) { status.innerText = "Admin account blocked!"; return showToast("Admin account blocked!", "error"); }
+        const ctrlSnap = await getDoc(doc(db, SETTINGS_COL, "controls"));
+        const ctrl = ctrlSnap.exists() ? ctrlSnap.data() : {};
+        if (ctrl.adminLoginEnabled === false) { status.innerText = "Admin login disabled."; return showToast("Admin login disabled", "warning"); }
+        if (ctrl.serverEnabled === false) { status.innerText = "Server not connected."; return showToast("Server not connected", "error"); }
+        if (ctrl.maintenanceMode === true) { status.innerText = "App under maintenance."; return showToast("Maintenance ON", "warning"); }
+        window.adminPermissions = {
+          userHandle: ctrl.adminUserHandleEnabled !== false, products: ctrl.adminProductsEnabled !== false, videos: ctrl.adminVideosEnabled !== false,
+          notifs: ctrl.adminNotifsEnabled !== false, chats: ctrl.adminChatsEnabled !== false, notes: ctrl.adminNotesEnabled !== false, gallery: ctrl.adminGalleryEnabled !== false
+        };
+        currentRole = 'admin'; currentName = name; status.innerHTML = ""; enterAdminApp(); return;
+      }
+      status.innerText = "Name not found in Admin list."; return showToast("Access denied", "error");
+    }
+
+    if (userCheckUserUnsub) { try { userCheckUserUnsub(); } catch(e){} userCheckUserUnsub = null; }
+    userCheckUserUnsub = onSnapshot(query(collection(db, "users"), where("name","==",name)), (snap) => {
+      if (snap.empty) { showToast("Aapka naam list me nahi hai.", "error"); handleLogout(); return; }
+      const ud = snap.docs[0], data = ud.data();
+      if (data.isBlocked || data.isDeleted) { showToast("Account Blocked or Deleted!", "error"); handleLogout(); }
+      else {
+        currentRole = 'user'; currentName = name; currentUserOwnerId = data.ownerId || null; currentUserDocId = ud.id;
+        status.innerHTML = ""; enterUserApp();
+      }
+    }, (err) => { status.innerText = "Error: " + err.message; showToast("Login error", "error"); });
+  } catch (e) { console.error(e); status.innerText = "Error: " + e.message; showToast("Login error", "error"); }
+};
+
+/* ---------- ENTER ADMIN ---------- */
+function enterAdminApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('userApp').classList.add('hidden');
+  document.getElementById('adminApp').classList.remove('hidden');
+  buildAdminNav();
+  updateHeaderAdminInfo();
+  buildToggleContainers(); // <-- renders all switches
+  attachAdminChatBadgeListener();
+  initScrollTopButton();
+  requestAnimationFrame(() => {
+    startControlsListener();
+    attachAdminsListener();
+    attachUsersListener();
+    attachProductsListener();
+    attachVideosListener();
+    attachNotesListener();
+    attachGalleryListener();
+    attachNotifsListener();
+    attachAdminChatsListener();
+    attachBannerListeners();
+    attachTopHeadingListener();
+  });
+  scheduleIconRender();
+}
+
+function updateHeaderAdminInfo() {
+  const nameEl = document.getElementById('headerAdminName'), statusEl = document.getElementById('headerAdminStatus'), avatarEl = document.getElementById('headerAdminAvatar');
+  if (!nameEl) return;
+  if (currentRole === 'superadmin') { nameEl.innerText = 'SuperAdmin'; statusEl.innerText = 'SuperAdmin'; statusEl.className = 'text-[10px] font-bold text-purple-500 uppercase'; avatarEl.innerText = 'S'; avatarEl.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold border-2 border-white shadow-sm text-sm shrink-0'; }
+  else { nameEl.innerText = currentName || 'Admin'; statusEl.innerText = 'Online'; statusEl.className = 'text-[10px] font-bold text-green-500 uppercase'; avatarEl.innerText = (currentName||'A').charAt(0).toUpperCase(); avatarEl.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold border-2 border-white shadow-sm text-sm shrink-0'; }
+}
+
+function buildAdminNav() {
+  const nav = document.getElementById('navContainer'), brand = document.getElementById('sidebarBrand'), roleBadge = document.getElementById('currentRoleBadge');
+  const perms = window.adminPermissions || {};
+  let adminBtns = `<button onclick="switchAdminTab('admin-dashboard-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl nav-active transition"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></button>`;
+  if (perms.userHandle !== false) adminBtns += `<button onclick="switchAdminTab('users-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="users"></i> <span>User Handle</span></button>`;
+  if (perms.products !== false) adminBtns += `<button onclick="switchAdminTab('products-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="package"></i> <span>Product Section</span></button>`;
+  if (perms.videos !== false) adminBtns += `<button onclick="switchAdminTab('videos-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="video"></i> <span>Video Lessons</span></button>`;
+  if (perms.notifs !== false) adminBtns += `<button onclick="switchAdminTab('notif-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="bell"></i> <span>Notifications</span></button>`;
+  if (perms.chats !== false) adminBtns += `<button onclick="switchAdminTab('chat-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800 relative"><i data-lucide="message-circle"></i> <span class="flex-1 text-left">User Chats</span><span id="adminChatBadge" class="unread-badge hidden">0</span></button>`;
+  if (perms.notes !== false) adminBtns += `<button onclick="switchAdminTab('notes-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="file-text"></i> <span>Notes / PDF</span></button>`;
+  if (perms.gallery !== false) adminBtns += `<button onclick="switchAdminTab('gallery-sec', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="image"></i> <span>Photo Gallery</span></button>`;
+  const superOnly = `
+    <div class="text-[10px] uppercase font-bold text-purple-400 px-3 mt-4 mb-1">SuperAdmin Only</div>
+    <button onclick="switchAdminTab('superadmin-dashboard-sec', this)" data-super="true" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl super-nav-active transition"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></button>
+    <button onclick="switchAdminTab('superadmin-sec', this)" data-super="true" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl transition hover:bg-slate-800"><i data-lucide="crown"></i> <span>Control Center</span></button>`;
+  if (currentRole === 'superadmin') {
+    brand.innerHTML = `<i data-lucide="crown" class="text-purple-400"></i> SUPER ADMIN`;
+    roleBadge.innerHTML = `<span class="inline-block bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 py-1 rounded-full text-[9px] font-bold uppercase">SuperAdmin</span>`;
+    nav.innerHTML = superOnly + adminBtns;
+    switchAdminTab('superadmin-dashboard-sec', nav.querySelector('[data-super="true"]'));
+    document.getElementById('superAdminBanner').classList.add('hidden');
+    document.getElementById('adminBannerLabel').innerText = 'Admin Banner → User Panel';
+  } else {
+    brand.innerHTML = `<i data-lucide="shield-check" class="text-blue-500"></i> ADMIN PRO`;
+    roleBadge.innerHTML = `<span class="inline-block bg-blue-600 text-white px-3 py-1 rounded-full text-[9px] font-bold uppercase">Admin</span>`;
+    nav.innerHTML = adminBtns;
+    switchAdminTab('admin-dashboard-sec', nav.querySelector('.nav-btn'));
+    document.getElementById('superAdminBanner').classList.remove('hidden');
+    document.getElementById('adminBannerLabel').innerText = 'Your Admin Message → Your Users';
+  }
+  scheduleIconRender();
+}
+
+window.switchAdminTab = (id, btn) => {
+  document.querySelectorAll('#adminApp .tab-content').forEach(c => c.classList.remove('active-tab'));
+  document.getElementById(id)?.classList.add('active-tab');
+  document.querySelectorAll('#adminApp .nav-btn').forEach(b => b.classList.remove('nav-active','super-nav-active'));
+  if (btn) { if (btn.dataset.super === 'true') btn.classList.add('super-nav-active'); else btn.classList.add('nav-active'); const t = btn.querySelector('span'); document.getElementById('adminTabTitle').innerText = t ? t.innerText : btn.innerText; }
+  if (window.innerWidth < 1024) { const s = document.getElementById('adminSidebar'); if (!s.classList.contains('-translate-x-full')) toggleAdminSidebar(); }
+  window.scrollMainToTop();
+};
+window.quickNav = (id) => { const btn = document.querySelector(`.nav-btn[onclick*="${id}"]`); if (btn) switchAdminTab(id, btn); };
+window.toggleAdminSidebar = () => { const s = document.getElementById('adminSidebar'), o = document.getElementById('overlay'); s.classList.toggle('-translate-x-full'); o.classList.toggle('hidden'); if (window.innerWidth < 1024) document.body.style.overflow = s.classList.contains('-translate-x-full') ? '' : 'hidden'; };
+
+/* ============================================================
+   ★★★ PROPER TOGGLE SWITCHES — RENDER + HANDLE ★★★
+   ============================================================ */
+function renderSwitch(config) {
+  /* config: { key, title, desc, danger } */
+  return `<div class="p-3 sm:p-4 rounded-2xl border-2 border-slate-100 flex items-center justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <p class="font-bold text-sm text-slate-800">${config.title}</p>
+      <p class="text-[10px] text-slate-400">${config.desc}</p>
+    </div>
+    <label class="switch ${config.danger ? 'danger' : ''}" data-switch-key="${config.key}">
+      <input type="checkbox" id="sw-${config.key}" onchange="handleToggleChange('${config.key}', this)">
+      <span class="slider"></span>
+    </label>
+  </div>`;
+}
+
+function buildToggleContainers() {
+  /* USER PANEL CONTROLS */
+  const userWrap = document.getElementById('userPanelToggles');
+  if (userWrap && !userWrap.dataset.built) {
+    userWrap.dataset.built = '1';
+    userWrap.innerHTML =
+      renderSwitch({ key:'userPanelEnabled', title:'User Panel Access', desc:'Poora user panel on/off' }) +
+      renderSwitch({ key:'chatEnabled', title:'Chat Access', desc:'User chat feature on/off' }) +
+      renderSwitch({ key:'galleryEnabled', title:'Gallery Access', desc:'User gallery on/off' }) +
+      renderSwitch({ key:'notesEnabled', title:'Notes Access', desc:'User notes on/off' }) +
+      renderSwitch({ key:'videosEnabled', title:'Videos Access', desc:'User video lessons on/off' });
+  }
+
+  /* ADMIN PANEL CONTROLS */
+  const adminWrap = document.getElementById('adminPanelToggles');
+  if (adminWrap && !adminWrap.dataset.built) {
+    adminWrap.dataset.built = '1';
+    adminWrap.innerHTML =
+      renderSwitch({ key:'adminLoginEnabled', title:'Admin Login Access', desc:'Naye admin login on/off' }) +
+      renderSwitch({ key:'serverEnabled', title:'Server Connection', desc:'Server ON/OFF' }) +
+      renderSwitch({ key:'maintenanceMode', title:'Maintenance Mode', desc:'Poori app maintenance', danger: true });
+  }
+
+  /* ADMIN FEATURES */
+  const featWrap = document.getElementById('adminFeatureToggles');
+  if (featWrap && !featWrap.dataset.built) {
+    featWrap.dataset.built = '1';
+    featWrap.innerHTML =
+      renderSwitch({ key:'adminUserHandleEnabled', title:'User Handle', desc:'Admin users manage kar sake' }) +
+      renderSwitch({ key:'adminProductsEnabled', title:'Product Section', desc:'Admin products add kar sake' }) +
+      renderSwitch({ key:'adminVideosEnabled', title:'Video Section', desc:'Admin videos add kar sake' }) +
+      renderSwitch({ key:'adminNotifsEnabled', title:'Notifications', desc:'Admin notifs bhej sake' }) +
+      renderSwitch({ key:'adminChatsEnabled', title:'User Chats', desc:'Admin chat kar sake' }) +
+      renderSwitch({ key:'adminNotesEnabled', title:'Notes / PDF', desc:'Admin notes upload kar sake' }) +
+      renderSwitch({ key:'adminGalleryEnabled', title:'Photo Gallery', desc:'Admin gallery manage kar sake' });
+  }
+}
+
+/* The ONE handler for every toggle */
+window.handleToggleChange = async (key, checkbox) => {
+  const label = checkbox.closest('.switch');
+  const newValue = checkbox.checked;
+  const previousValue = !newValue;
+
+  /* Disable while saving */
+  label.classList.add('loading');
+  checkbox.disabled = true;
+
+  try {
+    await setDoc(doc(db, SETTINGS_COL, "controls"), { [key]: newValue }, { merge: true });
+    /* Success — switch already reflects new state */
+    showToast(`${formatKey(key)}: ${newValue ? 'ON' : 'OFF'}`, newValue ? 'success' : 'warning', 2000);
+  } catch (e) {
+    /* Rollback on failure */
+    console.error('Toggle failed:', e);
+    checkbox.checked = previousValue;
+    showToast(`Failed to update ${formatKey(key)}`, 'error');
+  } finally {
+    label.classList.remove('loading');
+    checkbox.disabled = false;
+  }
+};
+
+function formatKey(key) {
+  return key
+    .replace(/Enabled$/, '')
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, c => c.toUpperCase())
+    .trim();
+}
+
+/* Sync all switches from Firestore snapshot */
+function syncToggleStates(ctrl) {
+  const allKeys = [
+    'userPanelEnabled','chatEnabled','galleryEnabled','notesEnabled','videosEnabled',
+    'adminLoginEnabled','serverEnabled','maintenanceMode',
+    'adminUserHandleEnabled','adminProductsEnabled','adminVideosEnabled','adminNotifsEnabled',
+    'adminChatsEnabled','adminNotesEnabled','adminGalleryEnabled'
+  ];
+  allKeys.forEach(key => {
+    const cb = document.getElementById('sw-' + key);
+    if (cb) {
+      /* For maintenanceMode: ON means danger ON. For others: missing field = ON (default enabled) */
+      const isOn = key === 'maintenanceMode' ? (ctrl[key] === true) : (ctrl[key] !== false);
+      cb.checked = isOn;
+    }
+  });
+}
+
+/* ============================================================
+   GLOBAL CONTROLS LISTENER
+   ============================================================ */
+function startControlsListener() {
+  sub('controls', onSnapshot(doc(db, SETTINGS_COL, "controls"), (snap) => {
+    const ctrl = snap.exists() ? snap.data() : {};
+    const maintenance = ctrl.maintenanceMode === true;
+    const serverDisabled = ctrl.serverEnabled === false;
+    const userPanelDisabled = ctrl.userPanelEnabled === false;
+
+    window.userPanelControls = {
+      userPanelEnabled: ctrl.userPanelEnabled !== false, chatEnabled: ctrl.chatEnabled !== false,
+      galleryEnabled: ctrl.galleryEnabled !== false, notesEnabled: ctrl.notesEnabled !== false,
+      videosEnabled: ctrl.videosEnabled !== false, serverEnabled: ctrl.serverEnabled !== false
+    };
+
+    const maintEl = document.getElementById('maintenanceScreen'), serverEl = document.getElementById('serverDisconnectedScreen'),
+          panelEl = document.getElementById('panelDisabledScreen'), authEl = document.getElementById('authScreen'),
+          adminEl = document.getElementById('adminApp'), userEl = document.getElementById('userApp');
+
+    if (!currentRole) {
+      if (serverDisabled) { serverEl.classList.remove('hidden'); maintEl.classList.add('hidden'); panelEl.classList.add('hidden'); }
+      else if (maintenance) { maintEl.classList.remove('hidden'); serverEl.classList.add('hidden'); panelEl.classList.add('hidden'); }
+      else { serverEl.classList.add('hidden'); maintEl.classList.add('hidden'); panelEl.classList.add('hidden'); }
+      authEl.classList.remove('hidden'); adminEl.classList.add('hidden'); userEl.classList.add('hidden');
+      applyUserFeatureGates(); syncToggleStates(ctrl); updateControlStatusUI(ctrl);
+      scheduleIconRender();
+      return;
+    }
+
+    if (serverDisabled) { serverEl.classList.remove('hidden'); maintEl.classList.add('hidden'); panelEl.classList.add('hidden'); authEl.classList.add('hidden'); adminEl.classList.add('hidden'); userEl.classList.add('hidden'); }
+    else if (maintenance) { serverEl.classList.add('hidden'); maintEl.classList.remove('hidden'); panelEl.classList.add('hidden'); authEl.classList.add('hidden'); adminEl.classList.add('hidden'); userEl.classList.add('hidden'); }
+    else if (currentRole === 'user' && userPanelDisabled) { serverEl.classList.add('hidden'); maintEl.classList.add('hidden'); panelEl.classList.remove('hidden'); authEl.classList.add('hidden'); adminEl.classList.add('hidden'); userEl.classList.add('hidden'); }
+    else {
+      serverEl.classList.add('hidden'); maintEl.classList.add('hidden'); panelEl.classList.add('hidden'); authEl.classList.add('hidden');
+      if (currentRole === 'user') { userEl.classList.remove('hidden'); adminEl.classList.add('hidden'); }
+      else { adminEl.classList.remove('hidden'); userEl.classList.add('hidden'); }
+    }
+
+    applyUserFeatureGates();
+    updateUserSidebarVisibility();
+    syncToggleStates(ctrl);
+    updateControlStatusUI(ctrl);
+    scheduleIconRender();
+  }));
+}
+
+function applyUserFeatureGates() {
+  const c = window.userPanelControls || {};
+  const gates = [['userChatContainer','chatDisabledMsg',c.chatEnabled],['galleryGridUser','galleryDisabledMsg',c.galleryEnabled],['notesGridUser','notesDisabledMsg',c.notesEnabled],['videoGridUser','videosDisabledMsg',c.videosEnabled]];
+  gates.forEach(([onId, offId, enabled]) => {
+    const on = document.getElementById(onId), off = document.getElementById(offId);
+    if (!on || !off) return;
+    if (enabled) { on.classList.remove('hidden'); off.classList.add('hidden'); }
+    else { on.classList.add('hidden'); off.classList.remove('hidden'); }
+  });
+}
+
+function updateUserSidebarVisibility() {
+  const c = window.userPanelControls || {};
+  const map = [['navNotesBtn','notes-view',c.notesEnabled],['navChatBtn','chat-view',c.chatEnabled],['navGalleryBtn','gallery-view',c.galleryEnabled],['navVideosBtn','videos-view',c.videosEnabled]];
+  map.forEach(([btnId, viewId, enabled]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    if (enabled) btn.classList.remove('hidden');
+    else {
+      btn.classList.add('hidden');
+      if (document.getElementById(viewId)?.classList.contains('active-tab')) switchUserTab('prod-view', document.querySelector('#userApp .sidebar-item'));
+    }
+  });
+}
+
+function updateControlStatusUI(ctrl) {
+  const labels = {
+    statCtrlUserPanel:['User Panel', ctrl.userPanelEnabled !== false],
+    statCtrlChat:['Chat', ctrl.chatEnabled !== false],
+    statCtrlGallery:['Gallery', ctrl.galleryEnabled !== false],
+    statCtrlNotes:['Notes', ctrl.notesEnabled !== false],
+    statCtrlVideos:['Videos', ctrl.videosEnabled !== false],
+    statCtrlAdminLogin:['Admin Login', ctrl.adminLoginEnabled !== false],
+    statCtrlMaintenance:['Maintenance', ctrl.maintenanceMode === true],
+    statCtrlServer:['Server', ctrl.serverEnabled !== false],
+    statCtrlAdminUserHandle:['Admin: Users', ctrl.adminUserHandleEnabled !== false],
+    statCtrlAdminProducts:['Admin: Products', ctrl.adminProductsEnabled !== false],
+    statCtrlAdminVideos:['Admin: Videos', ctrl.adminVideosEnabled !== false],
+    statCtrlAdminNotifs:['Admin: Notifs', ctrl.adminNotifsEnabled !== false],
+    statCtrlAdminChats:['Admin: Chats', ctrl.adminChatsEnabled !== false],
+    statCtrlAdminNotes:['Admin: Notes', ctrl.adminNotesEnabled !== false],
+    statCtrlAdminGallery:['Admin: Gallery', ctrl.adminGalleryEnabled !== false]
+  };
+  const grid = document.getElementById('controlStatusGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    Object.entries(labels).forEach(([id, [label, isOn]]) => {
+      const isMaintenance = id === 'statCtrlMaintenance';
+      const onCls = isMaintenance ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700';
+      const offCls = isMaintenance ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700';
+      grid.innerHTML += `<div class="p-2 sm:p-3 rounded-xl border-2 border-slate-100 text-center">
+        <p class="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase mb-1">${label}</p>
+        <span class="inline-block px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-bold ${isOn ? onCls : offCls}">${isOn ? 'ON' : 'OFF'}</span>
+      </div>`;
+    });
+  }
+}
+
+/* ============================================================
+   SUPERADMIN: ADMINS / USERS / PRODUCTS etc.
+   ============================================================ */
+function attachAdminsListener() {
+  if (currentRole !== 'superadmin') return;
+  unsub('admins');
+  sub('admins', onSnapshot(query(collection(db, ADMINS_COL), orderBy("ts","desc")), (snap) => {
+    const act = document.getElementById('adminList'), del = document.getElementById('adminDeletedList');
+    if (!act || !del) return;
+    let aC = 0, dC = 0;
+    act.innerHTML = ''; del.innerHTML = '';
+    editStore.admins.clear();
+    snap.forEach(d => {
+      const a = d.data();
+      editStore.admins.set(d.id, a);
+      const card = `<div class="p-4 flex items-center justify-between">
+        <div class="min-w-0 flex-1"><p class="${a.isBlocked?'text-slate-300 line-through font-normal':'text-slate-700 font-bold'} truncate">${escapeHtml(a.name)}</p></div>
+        <div class="flex gap-2 shrink-0">
+          ${!a.isDeleted ? `
+            <button onclick="updateAdmin('${d.id}',{isBlocked:${!a.isBlocked}})" class="p-2 bg-slate-100 rounded-lg hover:bg-amber-100 text-amber-600"><i data-lucide="${a.isBlocked?'unlock':'lock'}" class="w-4 h-4"></i></button>
+            <button onclick="updateAdmin('${d.id}',{isDeleted:true})" class="p-2 bg-slate-100 rounded-lg hover:bg-red-50 text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          ` : `
+            <button onclick="updateAdmin('${d.id}',{isDeleted:false})" class="p-2 bg-green-100 text-green-700 rounded-lg"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+            <button onclick="permaDeleteAdmin('${d.id}')" class="p-2 bg-red-600 text-white rounded-lg"><i data-lucide="x-circle" class="w-4 h-4"></i></button>
+          `}
+        </div>
+      </div>`;
+      if (a.isDeleted) { del.innerHTML += card; dC++; } else { act.innerHTML += card; aC++; }
+    });
+    document.getElementById('adminCount').innerText = aC;
+    document.getElementById('adminDelCount').innerText = dC;
+    stats.adminsActive = aC; stats.adminsDeleted = dC;
+    updateSuperAdminStats();
+    scheduleIconRender();
+  }));
+}
+window.addAdmin = async (btn) => {
+  const name = document.getElementById('newAdminName').value.trim();
+  if (!name) return showToast("Enter admin name", "error");
+  setBtnLoading(btn, true, 'Adding');
+  try { await addDoc(collection(db, ADMINS_COL), { name, isBlocked:false, isDeleted:false, ts: serverTimestamp() }); document.getElementById('newAdminName').value = ''; showToast("Admin added!"); }
+  catch(e) { showToast("Failed to add admin", "error"); }
+  setBtnLoading(btn, false);
+};
+window.updateAdmin = async (id, patch) => { try { await updateDoc(doc(db, ADMINS_COL, id), patch); } catch(e) { showToast("Update failed", "error"); } };
+window.permaDeleteAdmin = async (id) => { if (!confirm("Permanently delete this admin?")) return; try { await deleteDoc(doc(db, ADMINS_COL, id)); showToast("Admin deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+function attachUsersListener() {
+  unsub('users');
+  sub('users', onSnapshot(query(collection(db, "users"), orderBy("ts","desc")), (snap) => {
+    const act = document.getElementById('activeList'), del = document.getElementById('deletedList');
+    if (!act || !del) return;
+    let aC = 0, dC = 0;
+    act.innerHTML = ''; del.innerHTML = '';
+    editStore.users.clear();
+    snap.forEach(d => {
+      const u = d.data();
+      if (!isSuperAdmin() && u.ownerId !== currentName) return;
+      editStore.users.set(d.id, u);
+      const ownerBadge = isSuperAdmin() ? `<span class="owner-badge">${escapeHtml(getOwnerLabel(u.ownerId))}</span>` : '';
+      const card = `<div class="p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1"><p class="${u.isBlocked?'text-slate-300 line-through font-normal':'text-slate-700 font-bold'} truncate">${escapeHtml(u.name)}</p>${ownerBadge}</div>
+        <div class="flex gap-2 shrink-0">
+          ${!u.isDeleted ? `
+            <button onclick="updateU('${d.id}',{isBlocked:${!u.isBlocked}})" class="p-2 bg-slate-100 rounded-lg hover:bg-amber-100 text-amber-600"><i data-lucide="${u.isBlocked?'unlock':'lock'}" class="w-4 h-4"></i></button>
+            <button onclick="updateU('${d.id}',{isDeleted:true})" class="p-2 bg-slate-100 rounded-lg hover:bg-red-50 text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          ` : `
+            <button onclick="updateU('${d.id}',{isDeleted:false})" class="p-2 bg-green-100 text-green-700 rounded-lg"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+            <button onclick="pDel('${d.id}')" class="p-2 bg-red-600 text-white rounded-lg"><i data-lucide="x-circle" class="w-4 h-4"></i></button>
+          `}
+        </div>
+      </div>`;
+      if (u.isDeleted) { del.innerHTML += card; dC++; } else { act.innerHTML += card; aC++; }
+    });
+    document.getElementById('actCount').innerText = aC;
+    document.getElementById('delCount').innerText = dC;
+    stats.usersActive = aC; stats.usersDeleted = dC;
+    updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.addUser = async (btn) => {
+  const name = document.getElementById('uName').value.trim();
+  if (!name) return showToast("Enter user name", "error");
+  setBtnLoading(btn, true, 'Adding');
+  try { await addDoc(collection(db, "users"), { name, ownerId: getOwnerId(), isBlocked:false, isDeleted:false, ts: serverTimestamp() }); document.getElementById('uName').value = ''; showToast("User added!"); }
+  catch(e) { showToast("Failed to add user", "error"); }
+  setBtnLoading(btn, false);
+};
+window.updateU = async (id, patch) => { try { await updateDoc(doc(db, "users", id), patch); } catch(e) { showToast("Update failed", "error"); } };
+window.pDel = async (id) => { if (!confirm("Permanently delete this user?")) return; try { await deleteDoc(doc(db, "users", id)); showToast("User deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* PRODUCTS */
+window.setProductType = (type, btn) => { currentType = type; document.querySelectorAll('#products-sec .type-btn').forEach(b => { b.classList.remove('type-active','border-blue-500'); b.classList.add('border-slate-200','text-slate-500'); }); if (btn) { btn.classList.add('type-active'); btn.classList.remove('border-slate-200','text-slate-500'); } };
+window.togglePrice = (show) => { document.getElementById('pPriceBox').style.display = show ? 'block' : 'none'; };
+window.runPreview = (url) => { const img = document.getElementById('pLiveImg'), label = document.getElementById('pLabel'); const u = getCleanLink(url); if (url.trim() !== "") { img.src = u; img.onload = () => { img.classList.remove('hidden'); label.classList.add('hidden'); }; img.onerror = () => { img.classList.add('hidden'); label.classList.remove('hidden'); }; } else { img.classList.add('hidden'); label.classList.remove('hidden'); } };
+
+function attachProductsListener() {
+  unsub('products');
+  sub('products', onSnapshot(query(collection(db, "products"), orderBy("ts","desc")), (snap) => {
+    const grid = document.getElementById('productGrid'), deletedGrid = document.getElementById('deletedProductGrid');
+    if (!grid || !deletedGrid) return;
+    let aC = 0, dC = 0, total = 0;
+    grid.innerHTML = ''; deletedGrid.innerHTML = '';
+    editStore.products.clear();
+    snap.forEach(d => {
+      const p = d.data();
+      if (!isSuperAdmin() && p.ownerId !== currentName) return;
+      total++;
+      editStore.products.set(d.id, p);
+      const isDeleted = p.isDeleted === true;
+      const ownerBadge = isSuperAdmin() ? `<span class="owner-badge absolute top-2 left-2 bg-indigo-100 text-indigo-700">${escapeHtml(getOwnerLabel(p.ownerId))}</span>` : '';
+      const card = `<div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col group relative ${isDeleted?'opacity-80 border-red-200':''}">
+        <div class="h-32 bg-slate-100 relative"><img src="${getCleanLink(p.imgUrl)}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x200?text=No+Image'">${ownerBadge}<span class="absolute top-2 right-2 text-[8px] font-bold px-2 py-1 bg-white rounded uppercase text-slate-500">${escapeHtml(p.type)}</span><span class="absolute bottom-2 left-2 text-[8px] font-bold px-2 py-1 rounded bg-slate-900 text-white uppercase tracking-widest">${p.status=='free'?'FREE':'₹'+escapeHtml(String(p.price||0))}</span>${isDeleted?'<span class="absolute bottom-2 right-2 text-[8px] font-bold px-2 py-1 rounded bg-red-500 text-white uppercase">Deleted</span>':''}</div>
+        <div class="p-3 sm:p-4 flex-1"><h4 class="font-bold text-xs truncate">${escapeHtml(p.title)}</h4><p class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(p.cat||'')}</p>
+          <div class="flex gap-3 mt-3 border-t pt-2 flex-wrap">${!isDeleted ? `<button onclick="editProd('${d.id}')" class="text-[10px] font-bold text-blue-600">EDIT</button><button onclick="deleteProduct('${d.id}', this)" class="text-[10px] font-bold text-red-500">DELETE</button>` : `<button onclick="restoreProduct('${d.id}', this)" class="text-[10px] font-bold text-emerald-600 flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> RESTORE</button><button onclick="permanentDeleteProduct('${d.id}', this)" class="text-[10px] font-bold text-red-600 flex items-center gap-1"><i data-lucide="x-circle" class="w-3 h-3"></i> PERMANENT</button>`}</div>
+        </div></div>`;
+      if (isDeleted) { deletedGrid.innerHTML += card; dC++; } else { grid.innerHTML += card; aC++; }
+    });
+    document.getElementById('productCount').innerText = aC;
+    document.getElementById('productDelCount').innerText = dC;
+    if (dC === 0) deletedGrid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-6">No deleted products</div>`;
+    if (aC === 0) grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-6">No active products. Add some!</div>`;
+    stats.products = total; updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.saveProduct = async (btn) => {
+  const id = document.getElementById('pId').value, title = document.getElementById('pTitle').value.trim();
+  if (!title) return showToast("Title required", "error");
+  const access = document.querySelector('input[name="pAccess"]:checked').value;
+  const price = document.getElementById('pPrice').value.trim();
+  if (access === 'paid' && !price) return showToast("Price required", "error");
+  setBtnLoading(btn, true, 'Saving');
+  const data = { title, cat: document.getElementById('pCat').value.trim(), fileUrl: document.getElementById('pFileUrl').value.trim(), imgUrl: document.getElementById('pImgUrl').value.trim(), desc: document.getElementById('pDesc').value.trim(), type: currentType, status: access, price: access==='paid'?Number(price):0, ownerId: getOwnerId(), isDeleted:false, ts: serverTimestamp() };
+  try { if (id) { await updateDoc(doc(db, "products", id), data); showToast("Product updated"); } else { await addDoc(collection(db, "products"), data); showToast("Product added"); } resetProductForm(); }
+  catch(e) { showToast("Save failed", "error"); }
+  setBtnLoading(btn, false);
+};
+function resetProductForm() { ['pId','pTitle','pCat','pFileUrl','pImgUrl','pPrice','pDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); const img = document.getElementById('pLiveImg'); if (img) { img.classList.add('hidden'); img.src=''; } document.getElementById('pLabel').classList.remove('hidden'); togglePrice(false); document.getElementById('pBtn').innerText = 'Save Product'; }
+window.editProd = (id) => {
+  const p = editStore.products.get(id); if (!p) return;
+  document.getElementById('pId').value = id; document.getElementById('pTitle').value = p.title || ''; document.getElementById('pCat').value = p.cat || ''; document.getElementById('pFileUrl').value = p.fileUrl || ''; document.getElementById('pImgUrl').value = p.imgUrl || ''; document.getElementById('pDesc').value = p.desc || ''; document.getElementById('pPrice').value = p.price || '';
+  document.getElementsByName('pAccess').forEach(r => { if (r.value === (p.status || 'free')) r.checked = true; }); togglePrice(p.status === 'paid');
+  document.querySelectorAll('#products-sec .type-btn').forEach((b,i) => { if (['pdf','docx','image'][i] === (p.type || 'pdf')) b.classList.add('type-active'); }); currentType = p.type || 'pdf';
+  runPreview(p.imgUrl || ''); document.getElementById('pBtn').innerText = 'Update Product'; window.scrollMainToTop();
+};
+window.deleteProduct = async (id) => { if (!confirm("Move to recycle bin?")) return; try { await updateDoc(doc(db, "products", id), { isDeleted: true }); showToast("Moved to recycle bin"); } catch(e) { showToast("Delete failed", "error"); } };
+window.restoreProduct = async (id) => { try { await updateDoc(doc(db, "products", id), { isDeleted: false }); showToast("Restored"); } catch(e) { showToast("Restore failed", "error"); } };
+window.permanentDeleteProduct = async (id) => { if (!confirm("Permanently delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); showToast("Deleted permanently"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* VIDEOS */
+window.toggleVideoPrice = (show) => { document.getElementById('vPriceBox').style.display = show ? 'block' : 'none'; };
+window.runVideoPreview = (url) => {
+  const box = document.getElementById('videoPreviewBox'), note = document.getElementById('videoPreviewNote');
+  const embed = getDriveVideoEmbed(url);
+  if (embed) { box.innerHTML = `<iframe src="${embed}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" loading="lazy" class="w-full h-full"></iframe>`; if (note) note.innerText = "✅ Video loaded"; }
+  else { box.innerHTML = `<div class="text-center"><i data-lucide="video" class="w-12 h-12 mx-auto mb-2"></i><p class="text-xs font-bold">Paste a valid Google Drive video link</p></div>`; if (note) note.innerText = url ? "❌ Invalid Drive link" : ""; scheduleIconRender(); }
+};
+function attachVideosListener() {
+  unsub('videos');
+  sub('videos', onSnapshot(query(collection(db, "videos"), orderBy("ts","desc")), (snap) => {
+    const grid = document.getElementById('videoGrid'), deletedGrid = document.getElementById('deletedVideoGrid');
+    if (!grid || !deletedGrid) return;
+    let aC = 0, dC = 0, total = 0;
+    grid.innerHTML = ''; deletedGrid.innerHTML = '';
+    editStore.videos.clear();
+    snap.forEach(d => {
+      const v = d.data();
+      if (!isSuperAdmin() && v.ownerId !== currentName) return;
+      total++;
+      editStore.videos.set(d.id, v);
+      const isDeleted = v.isDeleted === true;
+      const ownerBadge = isSuperAdmin() ? `<span class="owner-badge absolute top-2 left-2 bg-rose-100 text-rose-700 z-10">${escapeHtml(getOwnerLabel(v.ownerId))}</span>` : '';
+      const vid = getDriveVideoId(v.driveUrl), embed = vid ? `https://drive.google.com/file/d/${vid}/preview` : '';
+      const card = `<div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col relative ${isDeleted?'opacity-80 border-red-200':''}">
+        <div class="relative bg-slate-900" style="aspect-ratio:16/9;">${embed ? `<iframe src="${embed}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" loading="lazy" class="w-full h-full"></iframe>` : `<img src="https://placehold.co/600x340?text=No+Video" class="w-full h-full object-cover">`}${ownerBadge}<span class="absolute top-2 right-2 text-[8px] font-bold px-2 py-1 bg-white/90 rounded uppercase text-slate-700 z-10 pointer-events-none">VIDEO</span><span class="absolute bottom-2 left-2 text-[8px] font-bold px-2 py-1 rounded bg-slate-900/90 text-white uppercase tracking-widest z-10 pointer-events-none">${v.status=='free'?'FREE':'₹'+escapeHtml(String(v.price||0))}</span>${isDeleted?'<span class="absolute bottom-2 right-2 text-[8px] font-bold px-2 py-1 rounded bg-red-500 text-white uppercase z-10 pointer-events-none">Deleted</span>':''}</div>
+        <div class="p-3 sm:p-4 flex-1"><h4 class="font-bold text-xs truncate">${escapeHtml(v.title||'Untitled')}</h4><p class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(v.cat||'')}</p>
+          <div class="flex gap-3 mt-3 border-t pt-2 flex-wrap">${!isDeleted ? `<button onclick="editVideo('${d.id}')" class="text-[10px] font-bold text-blue-600">EDIT</button><button onclick="deleteVideo('${d.id}', this)" class="text-[10px] font-bold text-red-500">DELETE</button>` : `<button onclick="restoreVideo('${d.id}', this)" class="text-[10px] font-bold text-emerald-600 flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> RESTORE</button><button onclick="permanentDeleteVideo('${d.id}', this)" class="text-[10px] font-bold text-red-600 flex items-center gap-1"><i data-lucide="x-circle" class="w-3 h-3"></i> PERMANENT</button>`}</div>
+        </div></div>`;
+      if (isDeleted) { deletedGrid.innerHTML += card; dC++; } else { grid.innerHTML += card; aC++; }
+    });
+    document.getElementById('videoCount').innerText = aC;
+    document.getElementById('videoDelCount').innerText = dC;
+    if (dC === 0) deletedGrid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-6">No deleted videos</div>`;
+    if (aC === 0) grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-6">No active videos. Add some!</div>`;
+    stats.videos = total; updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.saveVideo = async (btn) => {
+  const id = document.getElementById('vId').value, title = document.getElementById('vTitle').value.trim(), driveUrl = document.getElementById('vDriveUrl').value.trim();
+  if (!title) return showToast("Title required", "error");
+  if (!getDriveVideoId(driveUrl)) return showToast("Valid Drive video link required", "error");
+  const access = document.querySelector('input[name="vAccess"]:checked').value, price = document.getElementById('vPrice').value.trim();
+  if (access === 'paid' && !price) return showToast("Price required", "error");
+  setBtnLoading(btn, true, 'Saving');
+  const data = { title, cat: document.getElementById('vCat').value.trim(), driveUrl, desc: document.getElementById('vDesc').value.trim(), status: access, price: access==='paid'?Number(price):0, ownerId: getOwnerId(), isDeleted:false, ts: serverTimestamp() };
+  try { if (id) { await updateDoc(doc(db, "videos", id), data); showToast("Video updated"); } else { await addDoc(collection(db, "videos"), data); showToast("Video added"); } resetVideoForm(); }
+  catch(e) { showToast("Save failed", "error"); }
+  setBtnLoading(btn, false);
+};
+function resetVideoForm() { ['vId','vTitle','vCat','vDriveUrl','vPrice','vDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); document.getElementById('videoPreviewBox').innerHTML = `<div class="text-center"><i data-lucide="video" class="w-12 h-12 mx-auto mb-2"></i><p class="text-xs font-bold">Preview will appear here</p></div>`; document.getElementById('videoPreviewNote').innerText = ''; toggleVideoPrice(false); document.getElementById('vBtn').innerText = 'Save Video'; scheduleIconRender(); }
+window.editVideo = (id) => {
+  const v = editStore.videos.get(id); if (!v) return;
+  document.getElementById('vId').value = id; document.getElementById('vTitle').value = v.title || ''; document.getElementById('vCat').value = v.cat || ''; document.getElementById('vDriveUrl').value = v.driveUrl || ''; document.getElementById('vDesc').value = v.desc || ''; document.getElementById('vPrice').value = v.price || '';
+  document.getElementsByName('vAccess').forEach(r => { if (r.value === (v.status||'free')) r.checked = true; }); toggleVideoPrice(v.status === 'paid');
+  runVideoPreview(v.driveUrl || ''); document.getElementById('vBtn').innerText = 'Update Video'; window.scrollMainToTop();
+};
+window.deleteVideo = async (id) => { if (!confirm("Move to recycle bin?")) return; try { await updateDoc(doc(db, "videos", id), { isDeleted: true }); showToast("Moved to recycle bin"); } catch(e) { showToast("Delete failed", "error"); } };
+window.restoreVideo = async (id) => { try { await updateDoc(doc(db, "videos", id), { isDeleted: false }); showToast("Restored"); } catch(e) { showToast("Restore failed", "error"); } };
+window.permanentDeleteVideo = async (id) => { if (!confirm("Permanently delete?")) return; try { await deleteDoc(doc(db, "videos", id)); showToast("Deleted permanently"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* NOTES */
+function attachNotesListener() {
+  unsub('notes');
+  sub('notes', onSnapshot(query(collection(db, "notes"), orderBy("ts","desc")), (snap) => {
+    const list = document.getElementById('notesList'); if (!list) return;
+    let count = 0; list.innerHTML = ''; editStore.notes.clear();
+    snap.forEach(d => {
+      const n = d.data();
+      if (!isSuperAdmin() && n.ownerId !== currentName) return;
+      editStore.notes.set(d.id, n); count++;
+      list.innerHTML += `<div class="p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-700 truncate">${escapeHtml(n.title)}</p><p class="text-[10px] text-slate-400 truncate">${escapeHtml(n.subject||'')}</p></div>
+        <div class="flex gap-2 shrink-0"><button onclick="editNote('${d.id}')" class="p-2 bg-slate-100 rounded-lg text-blue-600"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="deleteNote('${d.id}')" class="p-2 bg-slate-100 rounded-lg text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+      </div>`;
+    });
+    if (count === 0) list.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No notes yet</div>`;
+    document.getElementById('noteCount').innerText = count;
+    stats.notes = count; updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.saveNote = async (btn) => {
+  const id = document.getElementById('noteId').value, title = document.getElementById('noteTitle').value.trim(), content = document.getElementById('noteContent').value.trim();
+  if (!title) return showToast("Title required", "error");
+  if (!content) return showToast("Content required", "error");
+  setBtnLoading(btn, true, 'Saving');
+  const data = { title, subject: document.getElementById('noteSubject').value.trim(), content, pdfUrl: document.getElementById('notePdfUrl').value.trim(), ownerId: getOwnerId(), ts: serverTimestamp() };
+  try { if (id) { await updateDoc(doc(db, "notes", id), data); showToast("Note updated"); } else { await addDoc(collection(db, "notes"), data); showToast("Note added"); } resetNoteForm(); }
+  catch(e) { showToast("Save failed", "error"); }
+  setBtnLoading(btn, false);
+};
+window.resetNoteForm = () => { ['noteId','noteTitle','noteSubject','noteContent','notePdfUrl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); document.getElementById('noteBtn').innerText = 'Save Note'; };
+window.editNote = (id) => { const n = editStore.notes.get(id); if (!n) return; document.getElementById('noteId').value = id; document.getElementById('noteTitle').value = n.title || ''; document.getElementById('noteSubject').value = n.subject || ''; document.getElementById('noteContent').value = n.content || ''; document.getElementById('notePdfUrl').value = n.pdfUrl || ''; document.getElementById('noteBtn').innerText = 'Update Note'; window.scrollMainToTop(); };
+window.deleteNote = async (id) => { if (!confirm("Delete note?")) return; try { await deleteDoc(doc(db, "notes", id)); showToast("Deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* GALLERY */
+function attachGalleryListener() {
+  unsub('gallery');
+  sub('gallery', onSnapshot(query(collection(db, "gallery"), orderBy("ts","desc")), (snap) => {
+    const grid = document.getElementById('galleryGrid'); if (!grid) return;
+    let count = 0; grid.innerHTML = '';
+    snap.forEach(d => {
+      const g = d.data();
+      if (!isSuperAdmin() && g.ownerId !== currentName) return;
+      count++;
+      grid.innerHTML += `<div class="relative aspect-square bg-slate-100 rounded-xl overflow-hidden group"><img src="${getCleanLink(g.imgUrl)}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400?text=Image+Error'"><button onclick="deleteGalleryImage('${d.id}')" class="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`;
+    });
+    if (count === 0) grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-8">No photos yet</div>`;
+    document.getElementById('galleryCount').innerText = count;
+    stats.gallery = count; updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.addGalleryImage = async (btn) => {
+  const url = document.getElementById('galleryImgUrl').value.trim();
+  if (!url) return showToast("Image URL required", "error");
+  setBtnLoading(btn, true, 'Adding');
+  try { await addDoc(collection(db, "gallery"), { imgUrl: url, ownerId: getOwnerId(), ts: serverTimestamp() }); document.getElementById('galleryImgUrl').value = ''; showToast("Photo added"); }
+  catch(e) { showToast("Add failed", "error"); }
+  setBtnLoading(btn, false);
+};
+window.deleteGalleryImage = async (id) => { if (!confirm("Delete photo?")) return; try { await deleteDoc(doc(db, "gallery", id)); showToast("Deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* NOTIFICATIONS */
+function attachNotifsListener() {
+  unsub('notifs');
+  sub('notifs', onSnapshot(query(collection(db, "notifications"), orderBy("ts","desc")), (snap) => {
+    const list = document.getElementById('notifList'); if (!list) return;
+    let count = 0; list.innerHTML = ''; editStore.notifs.clear();
+    snap.forEach(d => {
+      const n = d.data();
+      if (!isSuperAdmin() && n.ownerId !== currentName) return;
+      editStore.notifs.set(d.id, n); count++;
+      list.innerHTML += `<div class="bg-white p-4 rounded-2xl border shadow-sm flex justify-between gap-2">
+        <div class="min-w-0 flex-1"><h4 class="font-bold text-slate-800 truncate">${escapeHtml(n.title)}</h4><p class="text-slate-500 text-sm break-words">${escapeHtml(n.message)}</p></div>
+        <div class="flex gap-2 shrink-0"><button onclick="editNotif('${d.id}')" class="p-2 bg-slate-100 rounded-lg text-blue-600"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="deleteNotif('${d.id}')" class="p-2 bg-slate-100 rounded-lg text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+      </div>`;
+    });
+    if (count === 0) list.innerHTML = `<div class="text-center text-slate-400 py-8">No notifications</div>`;
+    stats.notifs = count; updateAdminStats(); updateSuperAdminStats(); scheduleIconRender();
+  }));
+}
+window.saveNotif = async (btn) => {
+  const id = document.getElementById('nId').value, title = document.getElementById('nTitle').value.trim(), msg = document.getElementById('nMsg').value.trim();
+  if (!title || !msg) return showToast("Title and message required", "error");
+  setBtnLoading(btn, true, 'Saving');
+  const data = { title, message: msg, ownerId: getOwnerId(), ts: serverTimestamp() };
+  try { if (id) { await updateDoc(doc(db, "notifications", id), data); showToast("Updated"); } else { await addDoc(collection(db, "notifications"), data); showToast("Published"); } document.getElementById('nId').value=''; document.getElementById('nTitle').value=''; document.getElementById('nMsg').value=''; document.getElementById('nBtn').innerText = 'Published Notification'; }
+  catch(e) { showToast("Save failed", "error"); }
+  setBtnLoading(btn, false);
+};
+window.editNotif = (id) => { const n = editStore.notifs.get(id); if (!n) return; document.getElementById('nId').value = id; document.getElementById('nTitle').value = n.title || ''; document.getElementById('nMsg').value = n.message || ''; document.getElementById('nBtn').innerText = 'Update Notification'; window.scrollMainToTop(); };
+window.deleteNotif = async (id) => { if (!confirm("Delete notification?")) return; try { await deleteDoc(doc(db, "notifications", id)); showToast("Deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+/* ADMIN CHAT */
+function attachAdminChatBadgeListener() {
+  if (adminChatBadgeUnsub) adminChatBadgeUnsub();
+  adminChatBadgeUnsub = onSnapshot(collection(db, "chats"), (snap) => {
+    const latest = new Map();
+    snap.forEach(d => {
+      const data = d.data();
+      if (!isSuperAdmin() && data.ownerId !== currentName) return;
+      const uid = data.userId, ts = data.ts?.seconds || 0;
+      if (!latest.has(uid) || ts > (latest.get(uid).ts?.seconds || 0)) latest.set(uid, data);
+    });
+    let unread = 0;
+    latest.forEach(l => { if (l.sender === 'user' && l.readByAdmin !== true) unread++; });
+    const badge = document.getElementById('adminChatBadge');
+    if (badge) { if (unread > 0) { badge.innerText = unread > 99 ? '99+' : unread; badge.classList.remove('hidden'); } else badge.classList.add('hidden'); }
+  });
+}
+function attachAdminChatsListener() {
+  if (adminChatUnsubscribe) adminChatUnsubscribe();
+  adminChatUnsubscribe = onSnapshot(collection(db, "chats"), (snap) => {
+    const list = document.getElementById('chatUserList'); if (!list) return;
+    const map = new Map();
+    snap.forEach(d => {
+      const data = d.data();
+      if (!isSuperAdmin() && data.ownerId !== currentName) return;
+      const uid = data.userId, ts = data.ts?.seconds || 0;
+      if (!map.has(uid) || ts > (map.get(uid).ts?.seconds || 0)) map.set(uid, { id: d.id, ...data });
+    });
+    adminChatsCache = Array.from(map.values());
+    list.innerHTML = '';
+    if (adminChatsCache.length === 0) list.innerHTML = `<div class="p-4 text-center text-slate-400 text-sm">No chats yet</div>`;
+    else {
+      adminChatsCache.forEach(c => {
+        const unread = c.sender === 'user' && c.readByAdmin !== true;
+        list.innerHTML += `<button onclick="selectAdminChat('${c.userId}')" class="w-full text-left p-3 sm:p-4 hover:bg-slate-50 flex items-center gap-3 ${selectedChatUserId===c.userId?'bg-blue-50':''}"><div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml((c.userName||'?').charAt(0).toUpperCase())}</div><div class="min-w-0 flex-1"><p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(c.userName||'Unknown')}</p><p class="text-[10px] text-slate-400 truncate">${escapeHtml(c.message||'')}</p></div>${unread ? '<span class="unread-badge">!</span>' : ''}</button>`;
+      });
+    }
+    document.getElementById('chatUserCount').innerText = adminChatsCache.length;
+    updateAdminStats();
+    scheduleIconRender();
+  });
+}
+window.selectAdminChat = async (userId) => {
+  selectedChatUserId = userId;
+  const c = adminChatsCache.find(x => x.userId === userId);
+  document.getElementById('chatHeaderName').innerText = c?.userName || 'User';
+  document.getElementById('chatHeaderId').innerText = userId;
+  document.getElementById('chatHeaderAvatar').innerText = (c?.userName||'?').charAt(0).toUpperCase();
+  if (adminChatMsgsUnsub) adminChatMsgsUnsub();
+  adminChatMsgsUnsub = onSnapshot(query(collection(db, "chats"), where("userId","==",userId)), (snap) => {
+    const box = document.getElementById('chatMessages'); if (!box) return;
+    const msgs = []; snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+    msgs.sort((a,b) => (a.ts?.seconds||0) - (b.ts?.seconds||0));
+    box.innerHTML = '';
+    if (msgs.length === 0) { box.innerHTML = `<div class="text-center text-slate-400 text-sm mt-10">No messages yet</div>`; return; }
+    msgs.forEach(m => {
+      const isAdminMsg = m.sender === 'admin';
+      const time = m.ts?.seconds ? new Date(m.ts.seconds*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+      box.innerHTML += `<div class="flex ${isAdminMsg?'justify-end':'justify-start'}"><div class="${isAdminMsg?'chat-bubble-admin':'chat-bubble-user'} px-3 py-2 text-sm shadow-sm max-w-[80%]"><p class="text-[9px] font-bold opacity-70 mb-1">${isAdminMsg?'Admin':escapeHtml(m.userName||'User')}</p><p class="break-words">${escapeHtml(m.message)}</p><p class="text-[9px] opacity-60 mt-1 text-right">${time}</p></div></div>`;
+    });
+    box.scrollTop = box.scrollHeight;
+    scheduleIconRender();
+  });
+  try {
+    const snap = await getDocs(query(collection(db, "chats"), where("userId","==",userId), where("sender","==","user")));
+    const updates = []; snap.forEach(d => { if (d.data().readByAdmin !== true) updates.push(updateDoc(doc(db,"chats",d.id), { readByAdmin: true })); });
+    if (updates.length) await Promise.all(updates);
+  } catch(e) {}
+  attachAdminChatsListener();
+};
+window.sendAdminMessage = async () => {
+  if (!selectedChatUserId) return showToast("Select a user first", "warning");
+  const input = document.getElementById('adminChatInput'), text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const c = adminChatsCache.find(x => x.userId === selectedChatUserId);
+  try { await addDoc(collection(db, "chats"), { userId: selectedChatUserId, userName: c?.userName || 'User', sender: 'admin', message: text, lastMessage: text, readByAdmin: true, readByUser: false, ownerId: c?.ownerId || null, ownerRole: 'admin', ts: serverTimestamp() }); }
+  catch(e) { showToast("Send failed", "error"); }
+};
+window.clearCurrentChatForUser = async () => { if (!selectedChatUserId) return showToast("Select a user", "warning"); if (!confirm("Clear chat for this user? (Only hides from their view)")) return; try { await setDoc(doc(db, "chatClears", selectedChatUserId), { clearedAt: serverTimestamp() }, { merge: true }); showToast("Cleared for user"); } catch(e) { showToast("Clear failed", "error"); } };
+window.deleteCurrentChat = async () => { if (!selectedChatUserId) return showToast("Select a user", "warning"); if (!confirm("Delete ALL messages?")) return; try { const q = query(collection(db, "chats"), where("userId","==",selectedChatUserId)); const snap = await getDocs(q); await Promise.all(snap.docs.map(d => deleteDoc(doc(db,"chats",d.id)))); showToast("Chat deleted"); document.getElementById('chatMessages').innerHTML = `<div class="text-center text-slate-400 text-sm mt-10">No messages yet</div>`; } catch(e) { showToast("Delete failed", "error"); } };
+
+/* BANNERS */
+function attachBannerListeners() {
+  unsub('superBanner');
+  sub('superBanner', onSnapshot(doc(db, SETTINGS_COL, "adminBanner"), (snap) => {
+    const msg = snap.exists() ? (snap.data().message || '') : '';
+    document.getElementById('superAdminBannerMsg').innerText = msg || 'No SuperAdmin banner set.';
+    document.getElementById('globalBannerPreviewText').innerText = msg || 'No SuperAdmin banner set.';
+    document.getElementById('globalBannerInput').value = msg;
+  }));
+  unsub('adminBanner');
+  sub('adminBanner', onSnapshot(doc(db, "userBanners", getOwnerId()), (snap) => {
+    const msg = snap.exists() ? (snap.data().message || '') : '';
+    document.getElementById('bannerMessageDisplay').innerText = msg || 'Welcome! This is your admin banner.';
+    document.getElementById('adminStatBannerPreview').innerText = msg || 'Welcome! This is your admin banner.';
+  }));
+}
+window.openBannerEdit = () => { const cur = document.getElementById('bannerMessageDisplay').innerText; const msg = prompt("Enter your banner message for users:", cur === 'Welcome! This is your admin banner.' ? '' : cur); if (msg === null) return; setDoc(doc(db, "userBanners", getOwnerId()), { message: msg.trim(), ts: serverTimestamp() }, { merge: true }).then(() => showToast("Banner saved")).catch(() => showToast("Save failed", "error")); };
+window.saveGlobalBanner = async (btn) => { const msg = document.getElementById('globalBannerInput').value.trim(); setBtnLoading(btn, true, 'Saving'); try { await setDoc(doc(db, SETTINGS_COL, "adminBanner"), { message: msg, ts: serverTimestamp() }, { merge: true }); showToast("Global banner saved"); } catch(e) { showToast("Save failed", "error"); } setBtnLoading(btn, false); };
+window.editGlobalBanner = () => { const cur = document.getElementById('globalBannerPreviewText').innerText; const msg = prompt("Enter SuperAdmin banner message:", cur === 'No SuperAdmin banner set.' ? '' : cur); if (msg === null) return; document.getElementById('globalBannerInput').value = msg.trim(); saveGlobalBanner(document.querySelector('#globalBannerInput + button')); };
+window.deleteGlobalBanner = async () => { if (!confirm("Delete global banner?")) return; try { await setDoc(doc(db, SETTINGS_COL, "adminBanner"), { message: '' }, { merge: true }); showToast("Deleted"); } catch(e) { showToast("Delete failed", "error"); } };
+
+function attachTopHeadingListener() {
+  unsub('topHeading');
+  const ownerId = currentRole === 'superadmin' ? '__superadmin__' : (currentRole === 'admin' ? currentName : (currentUserOwnerId || '__superadmin__'));
+  sub('topHeading', onSnapshot(doc(db, "topHeadings", ownerId), (snap) => {
+    const text = snap.exists() ? (snap.data().text || '').trim() : '';
+    const adminVal = document.getElementById('topHeadingValue');
+    if (adminVal) adminVal.innerText = text || 'Click to set';
+    const banner = document.getElementById('topHeadingBanner'), textEl = document.getElementById('topHeadingBannerText');
+    if (banner && textEl) { if (text) { textEl.innerText = text; banner.classList.add('show'); } else { banner.classList.remove('show'); textEl.innerText = ''; } }
+  }));
+}
+window.openTopHeadingEdit = () => {
+  if (!['admin','superadmin'].includes(currentRole)) return;
+  const ownerId = currentRole === 'superadmin' ? '__superadmin__' : currentName;
+  const cur = document.getElementById('topHeadingValue').innerText;
+  const text = prompt("Enter top heading (shown to your users):", cur === 'Click to set' ? '' : cur);
+  if (text === null) return;
+  setDoc(doc(db, "topHeadings", ownerId), { text: text.trim(), ts: serverTimestamp() }, { merge: true }).then(() => showToast("Top heading saved")).catch(() => showToast("Save failed", "error"));
+};
+
+/* ============================================================
+   ENTER USER APP + USER LISTENERS
+   ============================================================ */
+function enterUserApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('adminApp').classList.add('hidden');
+  document.getElementById('userApp').classList.remove('hidden');
+  document.getElementById('uDisplayName').innerText = currentName;
+  document.getElementById('uAvatar').innerText = currentName.charAt(0).toUpperCase();
+  document.getElementById('profileName').innerText = currentName;
+  document.getElementById('profileAvatar').innerText = currentName.charAt(0).toUpperCase();
+  showWelcomeMessage(currentName);
+  initScrollTopButton();
+  requestAnimationFrame(() => {
+    attachUserChatBadgeListener();
+    attachUserProductsListener();
+    attachUserVideosListener();
+    attachUserNotesListener();
+    attachUserGalleryListener();
+    attachUserNotifsListener();
+    attachUserBannerListener();
+    attachTopHeadingListener();
+    loadChatClearTime().then(() => startUserChatListener());
+  });
+  scheduleIconRender();
+}
+window.toggleUserSidebar = () => { const s = document.getElementById('userSidebar'); s.classList.toggle('-translate-x-full'); if (window.innerWidth < 1024) document.body.style.overflow = s.classList.contains('-translate-x-full') ? '' : 'hidden'; };
+window.switchUserTab = (id, btn) => {
+  document.querySelectorAll('#userApp .tab-content').forEach(t => t.classList.remove('active-tab'));
+  document.getElementById(id)?.classList.add('active-tab');
+  document.querySelectorAll('#userApp .sidebar-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (btn) document.getElementById('userHeaderTitle').innerText = btn.innerText;
+  if (window.innerWidth < 1024) { const s = document.getElementById('userSidebar'); if (!s.classList.contains('-translate-x-full')) toggleUserSidebar(); }
+  window.scrollMainToTop();
+  if (id === 'chat-view') { setTimeout(() => { const b = document.getElementById('userChatMessages'); if (b) b.scrollTop = b.scrollHeight; }, 80); markChatAsReadByUser(); }
+};
+
+function attachUserChatBadgeListener() {
+  if (userChatBadgeUnsub) userChatBadgeUnsub();
+  userChatBadgeUnsub = onSnapshot(query(collection(db, "chats"), where("userId","==",currentUserDocId), where("sender","==","admin")), (snap) => {
+    let unread = 0; snap.forEach(d => { if (d.data().readByUser !== true) unread++; });
+    const badge = document.getElementById('userChatBadge');
+    if (badge) { if (unread > 0) { badge.innerText = unread > 99 ? '99+' : unread; badge.classList.remove('hidden'); } else badge.classList.add('hidden'); }
+  });
+}
+async function markChatAsReadByUser() {
+  if (!currentUserDocId) return;
+  try { const snap = await getDocs(query(collection(db, "chats"), where("userId","==",currentUserDocId), where("sender","==","admin"))); const updates = []; snap.forEach(d => { if (d.data().readByUser !== true) updates.push(updateDoc(doc(db,"chats",d.id), { readByUser: true })); }); if (updates.length) await Promise.all(updates); } catch(e) {}
+}
+async function loadChatClearTime() {
+  if (!currentUserDocId) return;
+  try { const s = await getDoc(doc(db, "chatClears", currentUserDocId)); if (s.exists() && s.data().clearedAt?.seconds) chatClearTime = s.data().clearedAt.seconds; } catch(e) {}
+}
+function startUserChatListener() {
+  if (userChatUnsubscribe) userChatUnsubscribe();
+  if (!currentUserDocId) return;
+  userChatUnsubscribe = onSnapshot(query(collection(db, "chats"), where("userId","==",currentUserDocId)), (snap) => {
+    const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+    const confirmedClientIds = new Set(list.map(m => m.clientMsgId).filter(Boolean));
+    pendingMessages = pendingMessages.filter(p => !confirmedClientIds.has(p.clientMsgId));
+    firestoreMessages = list;
+    renderUserChat();
+  });
+}
+function renderUserChat() {
+  const box = document.getElementById('userChatMessages'); if (!box) return;
+  const merged = [...firestoreMessages, ...pendingMessages];
+  const visible = merged.filter(m => { const t = m.ts?.seconds || 0; if (chatClearTime && t > 0 && t <= chatClearTime) return false; return true; });
+  visible.sort((a,b) => { const ta = a.ts?.seconds ?? Number.MAX_SAFE_INTEGER; const tb = b.ts?.seconds ?? Number.MAX_SAFE_INTEGER; return ta - tb; });
+  if (visible.length === 0) { box.innerHTML = `<div class="text-center mt-10"><div class="w-14 h-14 theme-bg-soft rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="message-circle" class="w-7 h-7 theme-text-primary"></i></div><p class="text-slate-400 text-sm">No messages yet</p><p class="text-slate-300 text-xs mt-1">Send a message to start chatting</p></div>`; scheduleIconRender(); return; }
+  box.innerHTML = '';
+  visible.forEach(msg => {
+    const isAdmin = msg.sender === 'admin', isPending = msg._pending === true;
+    const time = msg.ts?.seconds ? new Date(msg.ts.seconds*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : (msg._localTime || '');
+    box.innerHTML += `<div class="flex ${isAdmin?'justify-end':'justify-start'}"><div class="${isAdmin?'chat-bubble-admin':'chat-bubble-user'} px-3 sm:px-4 py-2 text-sm shadow-sm ${isPending?'msg-pending':''}"><p class="text-[9px] font-bold opacity-70 mb-1">${isAdmin?'Admin':'You'}${isPending?' • sending...':''}</p><p class="break-words">${escapeHtml(msg.message)}</p><p class="text-[9px] opacity-60 mt-1 text-right">${time}</p></div></div>`;
+  });
+  box.scrollTop = box.scrollHeight;
+  scheduleIconRender();
+}
+window.sendUserMessage = async () => {
+  if (!currentUserDocId) return;
+  if (!(window.userPanelControls || {}).chatEnabled) return showToast("Chat disabled", "warning");
+  const input = document.getElementById('userChatInput'), text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const clientMsgId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  pendingMessages.push({ id: 'local_' + clientMsgId, clientMsgId, userId: currentUserDocId, userName: currentName, sender: 'user', message: text, ts: null, _localTime: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), _pending: true });
+  renderUserChat();
+  try { await addDoc(collection(db, "chats"), { userId: currentUserDocId, userName: currentName, sender: 'user', message: text, lastMessage: text, clientMsgId, readByAdmin: false, readByUser: true, ownerId: currentUserOwnerId || null, ownerRole: 'admin', ts: serverTimestamp() }); }
+  catch(e) { showToast("Message send nahi hua", "error"); pendingMessages = pendingMessages.filter(m => m.clientMsgId !== clientMsgId); renderUserChat(); }
+};
+window.clearMyChat = async () => {
+  if (!currentUserDocId) return;
+  if (!confirm("Apni chat clear karein?")) return;
+  try { await setDoc(doc(db, "chatClears", currentUserDocId), { clearedAt: serverTimestamp() }, { merge: true }); showToast("Chat cleared!"); const s = await getDoc(doc(db, "chatClears", currentUserDocId)); chatClearTime = s.data()?.clearedAt?.seconds || Math.floor(Date.now()/1000); renderUserChat(); }
+  catch(e) { showToast("Clear failed", "error"); }
+};
+
+/* USER LISTS */
+function attachUserProductsListener() {
+  unsub('uProducts');
+  sub('uProducts', onSnapshot(collection(db, "products"), (snap) => {
+    const grid = document.getElementById('productGridUser'); if (!grid) return;
+    const docs = []; snap.forEach(d => { const data = d.data(); if (data.isDeleted === true) return; if (currentUserOwnerId && data.ownerId !== currentUserOwnerId) return; if (!currentUserOwnerId && data.ownerId) return; docs.push({ id: d.id, ...data }); });
+    docs.sort((a,b) => (b.ts?.seconds||0) - (a.ts?.seconds||0));
+    grid.innerHTML = '';
+    if (docs.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-20">No products available</div>`; return; }
+    docs.forEach(p => {
+      const isPaid = p.status === 'paid';
+      grid.innerHTML += `<div class="bg-white rounded-2xl sm:rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-500">
+        <div class="h-40 sm:h-44 bg-slate-100 relative overflow-hidden"><img src="${getDriveLink(p.imgUrl)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.src='https://placehold.co/400x300?text=No+Preview'"><div class="absolute bottom-3 left-3 flex gap-2 flex-wrap"><span class="bg-black/60 backdrop-blur px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-widest">${escapeHtml(p.type)}</span>${isPaid ? `<span class="bg-red-500 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-widest">₹${escapeHtml(String(p.price))}</span>` : ''}</div></div>
+        <div class="p-4 sm:p-6 flex-1 flex flex-col"><div class="mb-4 flex-1"><p class="text-[10px] font-bold theme-text-primary uppercase tracking-widest mb-1 truncate">${escapeHtml(p.cat||'')}</p><h3 class="font-bold text-slate-800 leading-tight truncate">${escapeHtml(p.title)}</h3><p class="text-xs text-slate-400 mt-2 line-clamp-2">${escapeHtml(p.desc||'No description')}</p></div>${isPaid ? `<button data-buy="${escapeHtml(p.title)}" data-price="${escapeHtml(String(p.price||'0'))}" class="buy-btn w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 sm:py-4 rounded-xl sm:rounded-2xl transition flex items-center justify-center gap-2 shadow-lg text-sm sm:text-base"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Buy on WhatsApp</button>` : `<a href="${getDriveLink(p.fileUrl, true)}" target="_blank" rel="noopener noreferrer" class="w-full theme-btn font-bold py-3 sm:py-4 rounded-xl sm:rounded-2xl transition flex items-center justify-center gap-2 shadow-lg text-center text-sm sm:text-base"><i data-lucide="download-cloud" class="w-4 h-4"></i> Download Now</a>`}</div></div>`;
+    });
+    scheduleIconRender();
+  }));
+}
+function attachUserVideosListener() {
+  unsub('uVideos');
+  sub('uVideos', onSnapshot(collection(db, "videos"), (snap) => {
+    const grid = document.getElementById('videoGridUser'); if (!grid) return;
+    const docs = []; snap.forEach(d => { const data = d.data(); if (data.isDeleted === true) return; if (currentUserOwnerId && data.ownerId !== currentUserOwnerId) return; if (!currentUserOwnerId && data.ownerId) return; docs.push({ id: d.id, ...data }); });
+    docs.sort((a,b) => (b.ts?.seconds||0) - (a.ts?.seconds||0));
+    grid.innerHTML = '';
+    if (docs.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-20">No videos available</div>`; return; }
+    docs.forEach(v => {
+      const isPaid = v.status === 'paid', thumb = getVideoThumb(v.driveUrl);
+      grid.innerHTML += `<div class="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+        <div class="video-thumb-wrap"><img src="${thumb || 'https://placehold.co/800x450/1e293b/64748b?text=Video'}" loading="lazy" onerror="this.src='https://placehold.co/800x450/1e293b/64748b?text=Video'"><div class="play-overlay" data-video-id="${v.id}" data-paid="${isPaid?'1':'0'}"><div class="play-btn"><i data-lucide="${isPaid?'lock':'play'}" class="w-6 h-6 sm:w-7 sm:h-7"></i></div></div><div class="absolute top-3 right-3 flex gap-2 z-10"><span class="bg-black/60 backdrop-blur px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-widest">Video</span>${isPaid ? `<span class="bg-red-500 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-widest">₹${escapeHtml(String(v.price))}</span>` : `<span class="bg-emerald-500 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-widest">Free</span>`}</div></div>
+        <div class="p-4 sm:p-6 flex-1 flex flex-col"><div class="mb-3 flex-1"><p class="text-[10px] font-bold theme-text-primary uppercase tracking-widest mb-1 truncate">${escapeHtml(v.cat||'Video Lesson')}</p><h3 class="font-bold text-slate-800 leading-tight truncate">${escapeHtml(v.title||'Untitled')}</h3><p class="text-xs text-slate-400 mt-2 line-clamp-2">${escapeHtml(v.desc||'Watch this video lesson.')}</p></div>${isPaid ? `<button data-buy-video="${escapeHtml(v.title||'')}" data-price="${escapeHtml(String(v.price||'0'))}" class="buy-video-btn w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg text-sm"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Buy on WhatsApp</button>` : `<button data-video-id="${v.id}" class="watch-video-btn w-full theme-btn font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg text-sm"><i data-lucide="play-circle" class="w-4 h-4"></i> Watch Now</button>`}</div></div>`;
+    });
+    scheduleIconRender();
+  }));
+}
+function attachUserNotesListener() {
+  unsub('uNotes');
+  sub('uNotes', onSnapshot(collection(db, "notes"), (snap) => {
+    const grid = document.getElementById('notesGridUser'); if (!grid) return;
+    const docs = []; snap.forEach(d => { const data = d.data(); if (currentUserOwnerId && data.ownerId !== currentUserOwnerId) return; if (!currentUserOwnerId && data.ownerId) return; docs.push({ id: d.id, ...data }); });
+    docs.sort((a,b) => (b.ts?.seconds||0) - (a.ts?.seconds||0));
+    grid.innerHTML = '';
+    if (docs.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-20">No notes available</div>`; return; }
+    docs.forEach(n => {
+      const date = n.ts ? new Date(n.ts.seconds*1000).toLocaleDateString() : '', hasContent = n.content && n.content.trim().length > 0;
+      grid.innerHTML += `<div class="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+        <div class="h-28 sm:h-32 theme-gradient relative flex items-center justify-center"><i data-lucide="file-text" class="w-12 h-12 sm:w-16 sm:h-16 text-white/90"></i><span class="absolute top-3 right-3 bg-white/20 backdrop-blur text-white text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-widest">PDF</span></div>
+        <div class="p-4 sm:p-6 flex-1 flex flex-col"><p class="text-[10px] font-bold theme-text-primary uppercase tracking-widest mb-1 truncate">${escapeHtml(n.subject||'General')}</p><h3 class="font-bold text-slate-800 leading-tight mb-2 truncate">${escapeHtml(n.title)}</h3><p class="text-xs text-slate-400 line-clamp-2 flex-1">${escapeHtml((n.content||'').substring(0,100))}${hasContent && n.content.length>100?'...':''}</p><p class="text-[10px] text-slate-300 mt-2 font-bold">${date}</p>
+          <div class="flex gap-2 mt-4"><button data-note-id="${n.id}" class="preview-note-btn flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 sm:py-3 rounded-xl transition text-xs flex items-center justify-center gap-1"><i data-lucide="eye" class="w-3 h-3"></i> Preview</button><button data-note-id="${n.id}" class="download-note-btn flex-1 ${hasContent?'theme-btn shadow-lg':'bg-slate-300 cursor-not-allowed'} text-white font-bold py-2.5 sm:py-3 rounded-xl transition text-xs flex items-center justify-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Download</button></div>
+        </div></div>`;
+    });
+    scheduleIconRender();
+  }));
+}
+function attachUserGalleryListener() {
+  unsub('uGallery');
+  sub('uGallery', onSnapshot(collection(db, "gallery"), (snap) => {
+    const grid = document.getElementById('galleryGridUser'); if (!grid) return;
+    const docs = []; snap.forEach(d => { const data = d.data(); if (currentUserOwnerId && data.ownerId !== currentUserOwnerId) return; if (!currentUserOwnerId && data.ownerId) return; docs.push({ id: d.id, ...data }); });
+    docs.sort((a,b) => (b.ts?.seconds||0) - (a.ts?.seconds||0));
+    grid.innerHTML = '';
+    if (docs.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-20">No photos yet</div>`; return; }
+    docs.forEach(g => { grid.innerHTML += `<div class="relative aspect-square bg-slate-100 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 shadow-sm"><img src="${getCleanLink(g.imgUrl)}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400?text=Image+Error'"></div>`; });
+    scheduleIconRender();
+  }));
+}
+function attachUserNotifsListener() {
+  unsub('uNotifs');
+  sub('uNotifs', onSnapshot(collection(db, "notifications"), (snap) => {
+    const list = document.getElementById('notifListUser'); if (!list) return;
+    const docs = []; snap.forEach(d => { const data = d.data(); if (currentUserOwnerId && data.ownerId !== currentUserOwnerId) return; if (!currentUserOwnerId && data.ownerId) return; docs.push({ id: d.id, ...data }); });
+    docs.sort((a,b) => (b.ts?.seconds||0) - (a.ts?.seconds||0));
+    list.innerHTML = '';
+    if (docs.length === 0) { list.innerHTML = `<div class="text-center text-slate-400 py-20">No notifications yet</div>`; return; }
+    docs.forEach(n => { const time = n.ts ? new Date(n.ts.seconds*1000).toLocaleDateString() : ''; list.innerHTML += `<div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border-l-[6px] theme-border-primary shadow-sm"><div class="flex justify-between items-start gap-2 mb-2"><h4 class="font-bold text-slate-800 text-base sm:text-lg truncate">${escapeHtml(n.title)}</h4><i data-lucide="bell" class="w-4 h-4 theme-text-primary shrink-0"></i></div><p class="text-slate-500 text-sm leading-relaxed break-words">${escapeHtml(n.message)}</p><p class="text-[10px] text-slate-300 mt-3 font-bold">${time}</p></div>`; });
+    scheduleIconRender();
+  }));
+}
+function attachUserBannerListener() {
+  unsub('uBanner');
+  if (currentUserOwnerId) sub('uBanner', onSnapshot(doc(db, "userBanners", currentUserOwnerId), (snap) => { document.getElementById('userBannerMessage').innerText = snap.exists() ? (snap.data().message || 'Welcome!') : 'Welcome!'; }));
+  else sub('uBanner', onSnapshot(doc(db, SETTINGS_COL, "userBanner"), (snap) => { document.getElementById('userBannerMessage').innerText = snap.exists() ? (snap.data().message || 'Welcome!') : 'Welcome!'; }));
+}
+
+/* USER: video player, note preview/download, buy */
+window.openVideoPlayer = async (videoId) => {
+  if (!(window.userPanelControls || {}).videosEnabled) return showToast("Videos disabled", "warning");
+  try { const snap = await getDoc(doc(db, "videos", videoId)); if (!snap.exists()) return showToast("Video not found", "error"); const v = snap.data(); if (v.isDeleted) return showToast("Video unavailable", "error"); if (v.status === 'paid') return showVideoLockedModal(v); showVideoPlayModal(v); }
+  catch(e) { showToast("Error loading video", "error"); }
+};
+function showVideoPlayModal(v) {
+  const embed = getVideoPlayEmbed(v.driveUrl); if (!embed) return showToast("Invalid video link", "error");
+  const modal = document.createElement('div'); modal.className = 'video-modal-wrap'; modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `<div class="video-modal-inner"><div class="flex items-center justify-between p-3 sm:p-4 bg-slate-900 text-white"><div class="min-w-0 flex-1"><p class="text-[9px] font-bold opacity-60 uppercase tracking-widest">Now Playing</p><h3 class="text-sm sm:text-base font-bold truncate">${escapeHtml(v.title||'Video')}</h3><p class="text-[10px] opacity-60 truncate">${escapeHtml(v.cat||'')}</p></div><button onclick="this.closest('.video-modal-wrap').remove()" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg shrink-0 ml-2"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="video-modal-embed"><iframe src="${embed}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" loading="lazy"></iframe></div><div class="p-3 sm:p-4 bg-slate-900 text-white/70 text-[10px] flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-emerald-400"></i><span>Play-only mode — download disabled.</span></div></div>`;
+  document.body.appendChild(modal); scheduleIconRender();
+}
+function showVideoLockedModal(v) {
+  const thumb = getVideoThumb(v.driveUrl);
+  const modal = document.createElement('div'); modal.className = 'video-modal-wrap'; modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `<div class="video-modal-inner"><div class="flex items-center justify-between p-3 sm:p-4 bg-slate-900 text-white"><div class="min-w-0 flex-1"><p class="text-[9px] font-bold opacity-60 uppercase tracking-widest">Paid Video</p><h3 class="text-sm sm:text-base font-bold truncate">${escapeHtml(v.title||'Video')}</h3></div><button onclick="this.closest('.video-modal-wrap').remove()" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg shrink-0 ml-2"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="video-locked">${thumb?`<img src="${thumb}" class="absolute inset-0 w-full h-full object-cover opacity-25" onerror="this.style.display='none'">`:''}<div class="relative z-10 flex flex-col items-center text-center px-4"><div class="w-16 h-16 bg-white/10 backdrop-blur rounded-full flex items-center justify-center mb-3"><i data-lucide="lock" class="w-8 h-8 text-white"></i></div><h4 class="text-white font-bold text-lg mb-1">Paid Video</h4><p class="text-white/70 text-xs mb-4 max-w-xs">Is video ke liye payment karein.</p><p class="text-emerald-400 font-extrabold text-2xl mb-4">₹${escapeHtml(String(v.price||'0'))}</p><button data-buy-video="${escapeHtml(v.title||'')}" data-price="${escapeHtml(String(v.price||'0'))}" class="buy-video-btn bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl transition flex items-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Buy on WhatsApp</button></div></div></div>`;
+  document.body.appendChild(modal); scheduleIconRender();
+}
+window.buyVideo = (title, price) => { const msg = encodeURIComponent(`Hello Admin, I want to purchase the video *${title}* for ₹${price}.`); window.open(`https://wa.me/${ADMIN_PHONE}?text=${msg}`, '_blank'); };
+window.buyProduct = (title, price) => { const msg = encodeURIComponent(`Hello Admin, I want to purchase *${title}* for ₹${price}.`); window.open(`https://wa.me/${ADMIN_PHONE}?text=${msg}`, '_blank'); };
+
+/* Delegated click handlers for data-* buttons */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-buy],[data-buy-video],[data-video-id],[data-note-id]');
+  if (!t) return;
+  if (t.matches('[data-buy]')) buyProduct(t.getAttribute('data-buy'), t.getAttribute('data-price'));
+  else if (t.matches('[data-buy-video]')) buyVideo(t.getAttribute('data-buy-video'), t.getAttribute('data-price'));
+  else if (t.matches('[data-video-id]')) openVideoPlayer(t.getAttribute('data-video-id'));
+  else if (t.matches('[data-note-id]')) {
+    if (t.classList.contains('preview-note-btn')) previewNoteUser(t.getAttribute('data-note-id'));
+    else if (t.classList.contains('download-note-btn')) downloadNotePDFUser(t.getAttribute('data-note-id'), t);
+  }
+});
+
+/* PDF gen */
+function generatePdfFromContent(note) {
+  if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("PDF library load nahi hui.");
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation:'p', unit:'mm', format:'a4' });
+  const pageWidth = pdf.internal.pageSize.getWidth(), pageHeight = pdf.internal.pageSize.getHeight(), margin = 18, maxLineWidth = pageWidth - margin*2;
+  pdf.setFillColor(37,99,235); pdf.rect(0,0,pageWidth,38,'F');
+  pdf.setTextColor(255,255,255); pdf.setFont('helvetica','bold'); pdf.setFontSize(20); pdf.text('ADMIN PRO', margin, 20);
+  pdf.setFontSize(9); pdf.setFont('helvetica','normal'); pdf.text('Study Notes', margin, 28); pdf.text(new Date().toLocaleDateString(), pageWidth-margin, 28, { align:'right' });
+  pdf.setTextColor(15,23,42); pdf.setFont('helvetica','bold'); pdf.setFontSize(18);
+  let y = 55;
+  pdf.splitTextToSize((note.title||'Untitled Note').trim(), maxLineWidth).forEach(line => { if (y > pageHeight-margin) { pdf.addPage(); y = margin; } pdf.text(line, margin, y); y += 9; });
+  pdf.setFontSize(10); pdf.setFont('helvetica','normal'); pdf.setTextColor(100,116,139);
+  pdf.text(`Subject: ${(note.subject||'General').trim()}`, margin, y); y += 6;
+  pdf.text(`Generated: ${new Date().toLocaleString()}`, margin, y); y += 10;
+  pdf.setDrawColor(37,99,235); pdf.setLineWidth(.5); pdf.line(margin, y, pageWidth-margin, y); y += 10;
+  pdf.setTextColor(30,41,59); pdf.setFontSize(11);
+  const content = (note.content||'').trim();
+  if (!content) pdf.text('(No content)', margin, y);
+  else content.split('\n').forEach(para => { const trimmed = para.trim(); if (!trimmed) { y += 4; return; } pdf.splitTextToSize(trimmed, maxLineWidth).forEach(line => { if (y > pageHeight-margin-10) { pdf.addPage(); y = margin; } pdf.text(line, margin, y); y += 6.5; }); y += 2; });
+  const totalPages = pdf.internal.getNumberOfPages();
+  for (let i=1; i<=totalPages; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(148,163,184); pdf.text(`Page ${i} of ${totalPages}`, pageWidth/2, pageHeight-8, { align:'center' }); pdf.text('Generated by Admin Pro', margin, pageHeight-8); }
+  const safeName = (note.title||'note').replace(/[^a-z0-9]/gi,'_').toLowerCase() || 'note';
+  return { blob: pdf.output('blob'), filename: safeName + '.pdf' };
+}
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { try { document.body.removeChild(a); } catch(e){} URL.revokeObjectURL(url); }, 1500);
+}
+window.downloadNotePDFUser = async (noteId, btn) => {
+  if (!(window.userPanelControls||{}).notesEnabled) return showToast("Notes disabled", "warning");
+  const origHTML = btn ? btn.innerHTML : null;
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> ...`; scheduleIconRender(); }
+  try { await yieldToPaint(); const noteDoc = await getDoc(doc(db, "notes", noteId)); if (!noteDoc.exists()) return showToast("Note not found", "error"); const note = noteDoc.data(); if (!note.content || note.content.trim().length < 3) return showToast("Note me content nahi hai", "error"); await yieldToPaint(); const { blob, filename } = generatePdfFromContent(note); if (!blob || blob.size === 0) return showToast("PDF generate nahi hua", "error"); triggerBlobDownload(blob, filename); showToast(`PDF download ho gaya! (${Math.round(blob.size/1024)} KB)`, "success", 4000); }
+  catch(e) { showToast("PDF error: " + (e.message||'Unknown'), "error"); }
+  finally { if (btn && origHTML) { btn.disabled = false; btn.innerHTML = origHTML; scheduleIconRender(); } }
+};
+window.previewNoteUser = async (noteId) => {
+  if (!(window.userPanelControls||{}).notesEnabled) return showToast("Notes disabled", "warning");
+  try { const noteDoc = await getDoc(doc(db, "notes", noteId)); if (!noteDoc.exists()) return; const note = noteDoc.data();
+    const modal = document.createElement('div'); modal.className = 'fixed inset-0 bg-black/60 z-[200] flex items-center justify-center p-3 sm:p-4'; modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `<div class="bg-white rounded-2xl sm:rounded-[2rem] max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"><div class="theme-gradient-r p-4 sm:p-6 text-white"><div class="flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><p class="text-[10px] font-bold opacity-80 uppercase tracking-widest">Study Note</p><h3 class="text-lg sm:text-xl font-bold mt-1 truncate">${escapeHtml(note.title)}</h3><p class="text-xs opacity-80 mt-1 truncate">${escapeHtml(note.subject||'General')}</p></div><button onclick="this.closest('.fixed').remove()" class="p-2 bg-white/20 rounded-lg hover:bg-white/30 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button></div></div><div class="p-4 sm:p-6 overflow-y-auto flex-1"><p class="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(note.content||'No content')}</p></div><div class="p-3 sm:p-4 border-t flex flex-col sm:flex-row gap-2 safe-bottom"><button data-note-id="${noteId}" class="download-note-btn flex-1 theme-btn font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Download PDF</button><button onclick="this.closest('.fixed').remove()" class="px-6 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition">Close</button></div></div>`;
+    document.body.appendChild(modal); scheduleIconRender();
+  } catch(e) { showToast("Error loading note", "error"); }
+};
+
+/* Helpers */
+function isSuperAdmin() { return currentRole === 'superadmin'; }
+function getOwnerId() { return isSuperAdmin() ? '__superadmin__' : currentName; }
+function getOwnerLabel(ownerId) { if (ownerId === '__superadmin__') return 'SuperAdmin'; return ownerId || 'Unknown'; }
+function updateAdminStats() { const set = (id,v) => { const el = document.getElementById(id); if (el) el.innerText = v; }; set('adminStatTotalUsers', stats.usersActive + stats.usersDeleted); set('adminStatActiveUsers', stats.usersActive); set('adminStatDeletedUsers', stats.usersDeleted); set('adminStatProducts', stats.products); set('adminStatVideos', stats.videos); set('adminStatNotes', stats.notes); set('adminStatGallery', stats.gallery); set('adminStatNotifs', stats.notifs); set('adminStatChats', adminChatsCache.length); }
+function updateSuperAdminStats() { const set = (id,v) => { const el = document.getElementById(id); if (el) el.innerText = v; }; set('statTotalAdmins', stats.adminsActive + stats.adminsDeleted); set('statActiveAdmins', stats.adminsActive); set('statDeletedAdmins', stats.adminsDeleted); set('statTotalUsers', stats.usersActive + stats.usersDeleted); set('statActiveUsers', stats.usersActive); set('statDeletedUsers', stats.usersDeleted); set('statTotalProducts', stats.products); set('statTotalVideos', stats.videos); set('statTotalNotes', stats.notes); set('statTotalGallery', stats.gallery); set('statTotalNotifs', stats.notifs); set('statTotalChats', adminChatsCache.length); }
+
+/* LOGOUT */
+window.handleLogout = () => {
+  try {
+    unsubAll();
+    try { adminChatUnsubscribe?.(); } catch(e){} adminChatUnsubscribe = null;
+    try { adminChatBadgeUnsub?.(); } catch(e){} adminChatBadgeUnsub = null;
+    try { adminChatMsgsUnsub?.(); } catch(e){} adminChatMsgsUnsub = null;
+    try { userChatUnsubscribe?.(); } catch(e){} userChatUnsubscribe = null;
+    try { userChatBadgeUnsub?.(); } catch(e){} userChatBadgeUnsub = null;
+    try { userCheckUserUnsub?.(); } catch(e){} userCheckUserUnsub = null;
+
+    currentRole = null; currentName = null; currentUserOwnerId = null; currentUserDocId = null; selectedChatUserId = null; currentType = 'pdf'; chatClearTime = 0;
+    firestoreMessages = []; pendingMessages = []; adminChatsCache = []; window.adminPermissions = {};
+    Object.keys(editStore).forEach(k => editStore[k].clear());
+    Object.keys(stats).forEach(k => stats[k] = 0);
+
+    ['navContainer','currentRoleBadge'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+    document.getElementById('sidebarBrand').innerHTML = `<i data-lucide="shield-check" class="text-blue-500"></i> ADMIN PRO`;
+    document.getElementById('authName').value = ''; document.getElementById('authStatus').innerHTML = '';
+    ['adminSidebar','userSidebar'].forEach(id => { const s = document.getElementById(id); if (s && !s.classList.contains('-translate-x-full')) s.classList.add('-translate-x-full'); });
+    document.getElementById('overlay')?.classList.add('hidden'); document.body.style.overflow = '';
+    ['productGridUser','videoGridUser','notesGridUser','notifListUser','galleryGridUser','userChatMessages'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+    document.getElementById('topHeadingBanner')?.classList.remove('show');
+    document.getElementById('topHeadingBannerText') && (document.getElementById('topHeadingBannerText').innerText = '');
+    document.getElementById('userBannerMessage') && (document.getElementById('userBannerMessage').innerText = 'Loading banner...');
+    document.getElementById('userChatBadge')?.classList.add('hidden');
+    ['profileName','uDisplayName'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = 'User'; });
+    ['profileAvatar','uAvatar'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = 'U'; });
+    document.getElementById('userHeaderTitle').innerText = 'Available Resources';
+    document.querySelectorAll('#userApp .tab-content').forEach(t => t.classList.remove('active-tab'));
+    document.getElementById('prod-view')?.classList.add('active-tab');
+    document.querySelectorAll('#userApp .sidebar-item').forEach(b => b.classList.remove('active'));
+    document.querySelector('#userApp .sidebar-item')?.classList.add('active');
+
+    document.getElementById('adminApp').classList.add('hidden'); document.getElementById('userApp').classList.add('hidden');
+    document.getElementById('maintenanceScreen').classList.add('hidden'); document.getElementById('serverDisconnectedScreen').classList.add('hidden'); document.getElementById('panelDisabledScreen').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    setLoginRole('admin');
+    setTimeout(() => { document.getElementById('authName')?.focus(); scheduleIconRender(); }, 50);
+    showToast("Logged out successfully!", "success");
+  } catch (e) { console.error("Logout error:", e); location.reload(); }
+};
+
+/* BOOT */
+function boot() {
+  localStorage.removeItem('user_session');
+  setLoginRole('admin');
+  startControlsListener();
+  attachTopHeadingListener();
+  scheduleIconRender();
+}
+window.addEventListener('load', boot);
+</script>
+</body>
+</html>
